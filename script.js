@@ -698,13 +698,19 @@ const yesResponse = document.getElementById("yesResponse");
 // Build 3D Staircase DOM safely (no innerHTML interpolation of user content)
 let stepEls = [];
 function isSafeImageSrc(src) {
-  return typeof src === "string" && (
+  if (typeof src !== "string") return false;
+  if (
     src.startsWith("data:image/png;base64,") ||
     src.startsWith("data:image/jpeg;base64,") ||
     src.startsWith("data:image/webp;base64,") ||
     src.startsWith("data:image/gif;base64,") ||
     src.startsWith("data:image/svg+xml;charset=UTF-8,")
-  );
+  ) return true;
+  const cfg = window.SUPABASE_CONFIG;
+  if (cfg && cfg.url && src.startsWith(`${cfg.url}/storage/v1/object/sign/${cfg.bucket}/`)) {
+    return true;
+  }
+  return false;
 }
 
 function buildStaircase() {
@@ -1117,7 +1123,36 @@ function dataUrlToBlob(dataUrl) {
   return { blob: new Blob([bytes], { type: mime }), mime, ext };
 }
 
-async function submitToSupabase({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions, photos }) {
+let latestShareSlug = "";
+let latestShareSig = "";
+
+function generateShareSlug() {
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+  const arr = new Uint8Array(12);
+  if (window.crypto && window.crypto.getRandomValues) {
+    window.crypto.getRandomValues(arr);
+  } else {
+    for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+  }
+  let out = "";
+  for (let i = 0; i < arr.length; i++) out += alphabet[arr[i] % alphabet.length];
+  return out;
+}
+
+function getCurrentShareSignature() {
+  const song = (inputSongUrl && inputSongUrl.value) || (welcomeSongInput && welcomeSongInput.value) || "";
+  return JSON.stringify([
+    inputName.value || crushNameHeading.textContent,
+    currentGender,
+    heroSubtitle.textContent,
+    finaleTitle.textContent,
+    finaleMessage.textContent,
+    stepsData.map(s => [s.caption, (s.src || "").slice(0, 64)]),
+    song
+  ]);
+}
+
+async function submitToSupabase({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions, photos, songUrl }) {
   const cfg = window.SUPABASE_CONFIG;
   if (!cfg || !cfg.url || !cfg.publishableKey) return null;
 
@@ -1149,6 +1184,7 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
     else rejectedCount++;
   }
 
+  const shareSlug = generateShareSlug();
   const row = {
     name: stripControlChars(name || "Anonymous", 40) || "Anonymous",
     gender: gender === "male" ? "male" : "female",
@@ -1163,7 +1199,9 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
       ? stripControlChars(currentAuthUser.identifier, 120)
       : null,
     consent_given: true,
-    verified_status: "verified"
+    verified_status: "verified",
+    share_slug: shareSlug,
+    song_url: stripControlChars(songUrl || "", 240) || null
   };
 
   const res = await fetch(`${cfg.url}/rest/v1/submissions`, {
@@ -1182,11 +1220,13 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
     }
     throw new Error(errMsg);
   }
-  return { verifiedPhotos: photoPaths.length, rejectedPhotos: rejectedCount, verifiedStatus: "verified" };
+  latestShareSlug = shareSlug;
+  latestShareSig = getCurrentShareSignature();
+  return { verifiedPhotos: photoPaths.length, rejectedPhotos: rejectedCount, verifiedStatus: "verified", shareSlug };
 }
 
-async function submitToBackend({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions }) {
-  if (!uploadConsentCheckbox || !uploadConsentCheckbox.checked) return;
+async function submitToBackend({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions, songUrl }) {
+  if (!uploadConsentCheckbox || !uploadConsentCheckbox.checked) return null;
 
   const photos = hasCustomPhotos
     ? stepsData.map(s => s.src).filter(isSafeRasterDataUrl).slice(0, 10)
@@ -1203,7 +1243,7 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
         uploadStatusHint.classList.add("status-warn");
         uploadStatusHint.textContent = `⏳ Please wait ${waitSec}s before submitting again.`;
       }
-      return;
+      return null;
     }
   } catch {
     // ignore sessionStorage restrictions
@@ -1217,23 +1257,24 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
   // Prefer hosted Supabase Cloud when configured
   if (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url && window.SUPABASE_CONFIG.publishableKey) {
     try {
-      const data = await submitToSupabase({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions, photos });
+      const data = await submitToSupabase({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions, photos, songUrl });
       try { window.sessionStorage.setItem(SUBMIT_LAST_KEY, String(Date.now())); } catch {}
       if (data && uploadStatusHint) {
         uploadStatusHint.classList.toggle("status-ok", data.rejectedPhotos === 0);
         uploadStatusHint.classList.toggle("status-warn", data.rejectedPhotos > 0);
         uploadStatusHint.textContent = data.rejectedPhotos > 0
-          ? `✓ Saved to Supabase & verified (${data.verifiedPhotos} photos, ${data.rejectedPhotos} blocked) — visible to admin`
-          : `✓ Saved to Supabase & verified (${data.verifiedPhotos} photos) — visible to admin`;
+          ? `✓ Saved to Supabase & verified (${data.verifiedPhotos} photos, ${data.rejectedPhotos} blocked) — Share Link ready`
+          : `✓ Saved to Supabase & verified (${data.verifiedPhotos} photos) — Share Link ready`;
       }
+      return data;
     } catch (err) {
       if (uploadStatusHint) {
         uploadStatusHint.classList.remove("status-ok");
         uploadStatusHint.classList.add("status-warn");
         uploadStatusHint.textContent = `⚠ Could not save to Supabase: ${err && err.message ? err.message : "Network error"}`;
       }
+      return null;
     }
-    return;
   }
 
   try {
@@ -1260,7 +1301,7 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
         uploadStatusHint.classList.add("status-warn");
         uploadStatusHint.textContent = `⚠ Server rejected submission: ${data.error || `HTTP ${res.status}`}`;
       }
-      return;
+      return null;
     }
 
     try { window.sessionStorage.setItem(SUBMIT_LAST_KEY, String(Date.now())); } catch {}
@@ -1274,12 +1315,14 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
         ? `✓ Submitted & ${statusLabel} (${verifiedCount} photos, ${rejectedCount} blocked) — visible to admin`
         : `✓ Submitted & ${statusLabel} (${verifiedCount} photos) — visible to admin`;
     }
+    return data;
   } catch {
     if (uploadStatusHint) {
       uploadStatusHint.classList.remove("status-ok");
       uploadStatusHint.classList.add("status-warn");
       uploadStatusHint.textContent = "⚠ Backend unreachable — saved locally only (server submission skipped).";
     }
+    return null;
   }
 }
 
@@ -1325,7 +1368,8 @@ document.getElementById("applyCustomBtn").addEventListener("click", () => {
     feelingText,
     finaleTitle: finaleTitle.textContent,
     finaleMessage: finaleMessage.textContent,
-    captions
+    captions,
+    songUrl: songUrlVal
   });
   setDrawer(false);
 });
@@ -1441,7 +1485,8 @@ document.getElementById("enterStaircaseBtn").addEventListener("click", () => {
     feelingText,
     finaleTitle: finaleTitle.textContent,
     finaleMessage: finaleMessage.textContent,
-    captions: generatedCaptions
+    captions: generatedCaptions,
+    songUrl: songUrlVal
   });
   yesResponse.textContent = "";
   welcomeScreen.classList.add("hidden");
@@ -2125,8 +2170,13 @@ function decodeSharePayload(hashVal) {
 }
 
 function buildShareUrl() {
+  const base = `${window.location.origin}${window.location.pathname}`;
+  if (latestShareSlug && latestShareSig === getCurrentShareSignature()) {
+    return `${base}?for=${encodeURIComponent(latestShareSlug)}`;
+  }
+  const activeName = inputName.value.trim() || welcomeNameInput.value.trim() || crushNameHeading.textContent || "You";
   const payload = {
-    n: stripControlChars(inputName.value || crushNameHeading.textContent || "You", 32),
+    n: stripControlChars(activeName, 32),
     g: currentGender === "male" ? "male" : "female",
     l: (welcomeLangSelect && welcomeLangSelect.value) || "english",
     s: stripControlChars(heroSubtitle.textContent, 140),
@@ -2135,7 +2185,6 @@ function buildShareUrl() {
     c: stepsData.slice(0, 10).map(st => stripControlChars(st.caption, 180)),
     mu: stripControlChars((inputSongUrl && inputSongUrl.value) || (welcomeSongInput && welcomeSongInput.value) || "", 240)
   };
-  const base = `${window.location.origin}${window.location.pathname}`;
   return `${base}#for=${encodeSharePayload(payload)}`;
 }
 
@@ -2154,12 +2203,40 @@ function updateShareTargets() {
   }
 }
 
-function openShareModal() {
+async function openShareModal() {
   if (!shareModal) return;
   updateShareTargets();
-  setAuthStatus(shareStatusMsg, "");
   shareModal.classList.add("open");
   shareModal.setAttribute("aria-hidden", "false");
+
+  const sig = getCurrentShareSignature();
+  const cfg = window.SUPABASE_CONFIG;
+  if (cfg && cfg.url && uploadConsentCheckbox && uploadConsentCheckbox.checked && latestShareSig !== sig) {
+    setAuthStatus(shareStatusMsg, "Saving short cloud link (with your photos)...", "");
+    const activeName = inputName.value.trim() || welcomeNameInput.value.trim() || crushNameHeading.textContent || "You";
+    const songUrlVal = (inputSongUrl && inputSongUrl.value.trim()) || (welcomeSongInput && welcomeSongInput.value.trim()) || "";
+    const res = await submitToBackend({
+      name: activeName,
+      gender: currentGender,
+      language: (welcomeLangSelect && welcomeLangSelect.value) || "english",
+      mood: (welcomeMoodSelect && welcomeMoodSelect.value) || "crush",
+      feelingText: (welcomeFeelingInput && welcomeFeelingInput.value) || "",
+      finaleTitle: finaleTitle.textContent,
+      finaleMessage: finaleMessage.textContent,
+      captions: stepsData.map(s => s.caption),
+      songUrl: songUrlVal
+    });
+    updateShareTargets();
+    if (res && res.shareSlug) {
+      setAuthStatus(shareStatusMsg, `✓ Short link ready (${res.verifiedPhotos || 0} photos included)!`, "ok");
+    }
+  } else if (hasCustomPhotos && (!uploadConsentCheckbox || !uploadConsentCheckbox.checked)) {
+    setAuthStatus(shareStatusMsg, "Note: Check the consent box in Customize to include your uploaded photos in the link.", "error");
+  } else if (latestShareSlug && latestShareSig === sig) {
+    setAuthStatus(shareStatusMsg, "✓ Short cloud link ready (includes your uploaded photos & quotes)!", "ok");
+  } else {
+    setAuthStatus(shareStatusMsg, "");
+  }
 }
 
 if (ogPreviewToggle) {
@@ -2323,21 +2400,17 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Auto-load shared link (#for=...) directly into staircase (skips Welcome gate for recipient)
-function loadFromShareHash() {
-  const hash = window.location.hash || "";
-  if (!hash.startsWith("#for=")) return;
-  const data = decodeSharePayload(hash.slice(5));
+function applySharedPayload(data) {
   if (!data) return;
-
-  const gender = data.g === "male" ? "male" : "female";
+  const gender = data.gender === "male" || data.g === "male" ? "male" : "female";
   applyGenderTheme(gender, false);
 
-  const safeName = stripControlChars(data.n || "You", 32) || "You";
+  const safeName = stripControlChars(data.name || data.n || "You", 32) || "You";
   const safeSub = stripControlChars(data.s || PRESETS[gender].subtitle, 140);
-  const safeFt = stripControlChars(data.ft || PRESETS[gender].finaleTitle, 80);
-  const safeFm = stripControlChars(data.fm || PRESETS[gender].finaleMessage, 500);
-  const safeLang = (data.l && QUOTE_POOLS[data.l]) ? data.l : "english";
+  const safeFt = stripControlChars(data.finaleTitle || data.ft || PRESETS[gender].finaleTitle, 80);
+  const safeFm = stripControlChars(data.finaleMessage || data.fm || PRESETS[gender].finaleMessage, 500);
+  const rawLang = data.language || data.l;
+  const safeLang = (rawLang && QUOTE_POOLS[rawLang]) ? rawLang : "english";
 
   if (welcomeLangSelect) welcomeLangSelect.value = safeLang;
   inputName.value = safeName;
@@ -2352,16 +2425,19 @@ function loadFromShareHash() {
   finaleTitle.textContent = safeFt;
   finaleMessage.textContent = safeFm;
 
-  if (Array.isArray(data.c) && data.c.length) {
-    const baseSteps = PRESETS[gender].steps;
-    stepsData = data.c.slice(0, 10).map((cap, i) => ({
-      src: baseSteps[i % baseSteps.length].src,
-      caption: stripControlChars(cap, 180)
+  const caps = Array.isArray(data.captions) ? data.captions : (Array.isArray(data.c) ? data.c : []);
+  const photoUrls = Array.isArray(data.photoUrls) ? data.photoUrls.filter(isSafeImageSrc) : [];
+  const baseSteps = PRESETS[gender].steps;
+  const count = Math.max(photoUrls.length, caps.length);
+  if (count > 0) {
+    stepsData = Array.from({ length: Math.min(10, count) }, (_, i) => ({
+      src: photoUrls[i] || baseSteps[i % baseSteps.length].src,
+      caption: stripControlChars(caps[i] || baseSteps[i % baseSteps.length].caption, 180)
     }));
   }
 
   buildStaircase();
-  const sharedSong = stripControlChars(data.mu || "", 240);
+  const sharedSong = stripControlChars(data.songUrl || data.mu || "", 240);
   if (sharedSong) {
     if (inputSongUrl) inputSongUrl.value = sharedSong;
     if (welcomeSongInput) welcomeSongInput.value = sharedSong;
@@ -2372,6 +2448,36 @@ function loadFromShareHash() {
   yesResponse.textContent = "";
   window.scrollTo({ top: 0 });
 }
+
+// Auto-load shared link (?for=<slug> via Supabase Edge Function OR #for=<base64url>)
+async function loadFromShareHash() {
+  const params = new URLSearchParams(window.location.search || "");
+  const slug = (params.get("for") || "").trim();
+  if (/^[a-zA-Z0-9_-]{10,32}$/.test(slug)) {
+    const cfg = window.SUPABASE_CONFIG;
+    if (cfg && cfg.url && cfg.publishableKey) {
+      try {
+        const res = await fetch(`${cfg.url}/functions/v1/share-view?slug=${encodeURIComponent(slug)}`, {
+          headers: { apikey: cfg.publishableKey }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          applySharedPayload(data);
+          return;
+        }
+      } catch {
+        // fallback to hash if provided
+      }
+    }
+  }
+
+  const hash = window.location.hash || "";
+  if (!hash.startsWith("#for=")) return;
+  const data = decodeSharePayload(hash.slice(5));
+  applySharedPayload(data);
+}
+
+window.addEventListener("hashchange", loadFromShareHash);
 
 // ============================================================
 // Spotify / YouTube Background Song Embed (Strict ID validation)
