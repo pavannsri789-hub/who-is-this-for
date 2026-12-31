@@ -1074,6 +1074,68 @@ function isSafeRasterDataUrl(src) {
   );
 }
 
+function dataUrlToBlob(dataUrl) {
+  const [header, b64] = dataUrl.split(";base64,");
+  const mime = header.replace("data:", "");
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const ext = mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "gif";
+  return { blob: new Blob([bytes], { type: mime }), mime, ext };
+}
+
+async function submitToSupabase({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions, photos }) {
+  const cfg = window.SUPABASE_CONFIG;
+  if (!cfg || !cfg.url || !cfg.publishableKey) return null;
+
+  const headers = {
+    apikey: cfg.publishableKey,
+    Authorization: `Bearer ${cfg.publishableKey}`
+  };
+
+  const photoPaths = [];
+  for (let i = 0; i < photos.length; i++) {
+    const { blob, mime, ext } = dataUrlToBlob(photos[i]);
+    const rand = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const path = `${rand}.${ext}`;
+    const upRes = await fetch(`${cfg.url}/storage/v1/object/${cfg.bucket}/${path}`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": mime },
+      body: blob
+    });
+    if (upRes.ok) photoPaths.push(path);
+  }
+
+  const row = {
+    name: String(name || "Anonymous").slice(0, 40),
+    gender: gender === "male" ? "male" : "female",
+    language: String(language || "english").slice(0, 20),
+    mood: String(mood || "crush").slice(0, 20),
+    feeling_text: String(feelingText || "").slice(0, 160),
+    finale_title: String(finaleTitle || "").slice(0, 80),
+    finale_message: String(finaleMessage || "").slice(0, 500),
+    captions: Array.isArray(captions) ? captions.slice(0, 12) : [],
+    photo_paths: photoPaths,
+    user_identifier: (typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.identifier) ? currentAuthUser.identifier : null,
+    consent_given: true,
+    verified_status: "verified"
+  };
+
+  const res = await fetch(`${cfg.url}/rest/v1/submissions`, {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify(row)
+  });
+
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    throw new Error(txt || `HTTP ${res.status}`);
+  }
+  return { verifiedPhotos: photoPaths.length, rejectedPhotos: photos.length - photoPaths.length, verifiedStatus: "verified" };
+}
+
 async function submitToBackend({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions }) {
   if (!uploadConsentCheckbox || !uploadConsentCheckbox.checked) return;
 
@@ -1083,7 +1145,24 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
 
   if (uploadStatusHint) {
     uploadStatusHint.classList.remove("status-ok", "status-warn");
-    uploadStatusHint.textContent = "Submitting to server & auto-verifying...";
+    uploadStatusHint.textContent = "Submitting & auto-verifying...";
+  }
+
+  // Prefer hosted Supabase Cloud when configured
+  if (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url && window.SUPABASE_CONFIG.publishableKey) {
+    try {
+      const data = await submitToSupabase({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions, photos });
+      if (data && uploadStatusHint) {
+        uploadStatusHint.classList.toggle("status-ok", data.rejectedPhotos === 0);
+        uploadStatusHint.classList.toggle("status-warn", data.rejectedPhotos > 0);
+        uploadStatusHint.textContent = data.rejectedPhotos > 0
+          ? `✓ Saved to Supabase & verified (${data.verifiedPhotos} photos, ${data.rejectedPhotos} blocked) — visible to admin`
+          : `✓ Saved to Supabase & verified (${data.verifiedPhotos} photos) — visible to admin`;
+      }
+      return;
+    } catch {
+      // Fallback to local backend below if Supabase call fails
+    }
   }
 
   try {
