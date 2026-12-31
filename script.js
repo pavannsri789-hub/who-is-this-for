@@ -2243,8 +2243,38 @@ function loadFromShareHash() {
 // ============================================================
 const musicDock = document.getElementById("musicDock");
 const musicDockLabel = document.getElementById("musicDockLabel");
+const musicDockOpenLink = document.getElementById("musicDockOpenLink");
 const musicDockToggle = document.getElementById("musicDockToggle");
 const musicFrameWrap = document.getElementById("musicFrameWrap");
+const songFileInput = document.getElementById("songFileInput");
+const songFileHint = document.getElementById("songFileHint");
+const welcomeSongFileInput = document.getElementById("welcomeSongFileInput");
+const welcomeSongFileHint = document.getElementById("welcomeSongFileHint");
+
+const ALLOWED_AUDIO_TYPES = new Set([
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/mp4",
+  "audio/x-m4a",
+  "audio/wav",
+  "audio/x-wav",
+  "audio/ogg",
+  "audio/webm"
+]);
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+let localAudioObjectUrl = null;
+
+function revokeLocalAudioUrl() {
+  if (localAudioObjectUrl) {
+    URL.revokeObjectURL(localAudioObjectUrl);
+    localAudioObjectUrl = null;
+  }
+}
+
+function setSongFileHints(msg) {
+  if (songFileHint) songFileHint.textContent = msg;
+  if (welcomeSongFileHint) welcomeSongFileHint.textContent = msg;
+}
 
 function parseSongEmbed(rawUrl) {
   if (!rawUrl || typeof rawUrl !== "string") return null;
@@ -2257,39 +2287,50 @@ function parseSongEmbed(rawUrl) {
   if (parsed.protocol !== "https:") return null;
   const host = parsed.hostname.toLowerCase();
 
-  // Spotify track: https://open.spotify.com/track/<id> or /intl-xx/track/<id>
+  // Spotify: track, album, playlist, or episode (including /intl-xx/ or /embed/ links)
   if (host === "open.spotify.com") {
-    const m = parsed.pathname.match(/\/track\/([a-zA-Z0-9]{10,32})/);
+    const m = parsed.pathname.match(/\/(track|album|playlist|episode)\/([a-zA-Z0-9]{10,32})/);
     if (m) {
+      const kind = m[1];
+      const id = m[2];
       return {
         provider: "Spotify",
-        src: `https://open.spotify.com/embed/track/${m[1]}?utm_source=generator&theme=0`,
-        height: 80
+        src: `https://open.spotify.com/embed/${kind}/${id}?utm_source=generator&theme=0`,
+        originalUrl: `https://open.spotify.com/${kind}/${id}`,
+        height: 152
       };
     }
   }
 
-  // YouTube: youtube.com/watch?v=<id>, youtu.be/<id>, youtube.com/shorts/<id>
+  // YouTube: youtube.com/watch?v=<id>, youtu.be/<id>, youtube.com/shorts/<id>, youtube.com/live/<id>, music.youtube.com
+  const originParam = encodeURIComponent(window.location.origin);
   if (host === "youtu.be") {
     const id = parsed.pathname.replace(/^\/+/, "").split("/")[0];
     if (/^[a-zA-Z0-9_-]{6,20}$/.test(id)) {
       return {
         provider: "YouTube",
-        src: `https://www.youtube-nocookie.com/embed/${id}?rel=0`,
+        src: `https://www.youtube.com/embed/${id}?rel=0&playsinline=1&origin=${originParam}`,
+        originalUrl: `https://www.youtube.com/watch?v=${id}`,
         height: 152
       };
     }
   }
-  if (host === "www.youtube.com" || host === "youtube.com" || host === "m.youtube.com") {
+  if (
+    host === "www.youtube.com" ||
+    host === "youtube.com" ||
+    host === "m.youtube.com" ||
+    host === "music.youtube.com"
+  ) {
     let id = parsed.searchParams.get("v") || "";
     if (!id) {
-      const sm = parsed.pathname.match(/\/(?:shorts|embed)\/([a-zA-Z0-9_-]{6,20})/);
+      const sm = parsed.pathname.match(/\/(?:shorts|embed|live)\/([a-zA-Z0-9_-]{6,20})/);
       if (sm) id = sm[1];
     }
     if (/^[a-zA-Z0-9_-]{6,20}$/.test(id)) {
       return {
         provider: "YouTube",
-        src: `https://www.youtube-nocookie.com/embed/${id}?rel=0`,
+        src: `https://www.youtube.com/embed/${id}?rel=0&playsinline=1&origin=${originParam}`,
+        originalUrl: `https://www.youtube.com/watch?v=${id}`,
         height: 152
       };
     }
@@ -2297,22 +2338,76 @@ function parseSongEmbed(rawUrl) {
   return null;
 }
 
+function applyLocalAudioFile(file) {
+  if (!musicDock || !musicFrameWrap || !file) return;
+  const hasAllowedType = ALLOWED_AUDIO_TYPES.has(file.type) || /\.(mp3|m4a|wav|ogg|webm)$/i.test(file.name || "");
+  if (!hasAllowedType || file.size <= 0 || file.size > MAX_AUDIO_BYTES) {
+    setSongFileHints("Only MP3, M4A, WAV, OGG, or WebM (≤ 25 MB)");
+    return;
+  }
+
+  revokeLocalAudioUrl();
+  localAudioObjectUrl = URL.createObjectURL(file);
+  musicFrameWrap.textContent = "";
+
+  const audio = document.createElement("audio");
+  audio.src = localAudioObjectUrl;
+  audio.controls = true;
+  audio.loop = true;
+  audio.preload = "metadata";
+  musicFrameWrap.appendChild(audio);
+
+  const safeName = String(file.name || "Local audio").slice(0, 26);
+  if (musicDockLabel) musicDockLabel.textContent = `🎵 ${safeName}`;
+  if (musicDockOpenLink) {
+    musicDockOpenLink.hidden = true;
+    musicDockOpenLink.removeAttribute("href");
+  }
+  musicDock.classList.remove("is-collapsed");
+  if (musicDockToggle) musicDockToggle.textContent = "Hide";
+  musicDock.hidden = false;
+  setSongFileHints(`Loaded: ${safeName}`);
+}
+
+function handleSongFileChange(e) {
+  const file = e.target && e.target.files ? e.target.files[0] : null;
+  if (file) applyLocalAudioFile(file);
+}
+
+if (songFileInput) songFileInput.addEventListener("change", handleSongFileChange);
+if (welcomeSongFileInput) welcomeSongFileInput.addEventListener("change", handleSongFileChange);
+
 function applySongEmbed(rawUrl) {
   if (!musicDock || !musicFrameWrap) return;
-  musicFrameWrap.textContent = "";
   const info = parseSongEmbed(rawUrl);
   if (!info) {
+    // Keep local audio playing if the user picked an MP3/audio file and left URL blank
+    if (localAudioObjectUrl && !String(rawUrl || "").trim()) return;
+    revokeLocalAudioUrl();
+    musicFrameWrap.textContent = "";
+    if (musicDockOpenLink) {
+      musicDockOpenLink.hidden = true;
+      musicDockOpenLink.removeAttribute("href");
+    }
     musicDock.hidden = true;
     return;
   }
+  revokeLocalAudioUrl();
+  musicFrameWrap.textContent = "";
   const iframe = document.createElement("iframe");
   iframe.src = info.src;
   iframe.height = String(info.height);
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
   iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  iframe.allowFullscreen = true;
   iframe.loading = "lazy";
   iframe.title = `${info.provider} soundtrack player`;
   musicFrameWrap.appendChild(iframe);
   if (musicDockLabel) musicDockLabel.textContent = `🎵 ${info.provider} Track`;
+  if (musicDockOpenLink && info.originalUrl) {
+    musicDockOpenLink.href = info.originalUrl;
+    musicDockOpenLink.hidden = false;
+  }
   musicDock.classList.remove("is-collapsed");
   if (musicDockToggle) musicDockToggle.textContent = "Hide";
   musicDock.hidden = false;

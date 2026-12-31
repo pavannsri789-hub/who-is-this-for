@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vwizynlvwyfcpaejdmgl.supabase.co; connect-src 'self' https://vwizynlvwyfcpaejdmgl.supabase.co; frame-src https://open.spotify.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vwizynlvwyfcpaejdmgl.supabase.co; media-src 'self' blob: data:; connect-src 'self' https://vwizynlvwyfcpaejdmgl.supabase.co; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Who Is This For — 3D Spiral Memory Staircase</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=16" />
 </head>
 <body>
   <!-- Ambient Stardust & Glow Canvas -->
@@ -82,6 +82,11 @@
       <div class="welcome-name-wrap">
         <label for="welcomeSongInput">Background Song Link (Spotify or YouTube, optional)</label>
         <input type="url" id="welcomeSongInput" placeholder="https://open.spotify.com/track/... or youtu.be/..." maxlength="240" />
+        <div class="song-file-row">
+          <label class="song-file-btn" for="welcomeSongFileInput">🎵 Or pick MP3/Audio</label>
+          <input type="file" id="welcomeSongFileInput" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm" hidden />
+          <span class="song-file-hint" id="welcomeSongFileHint">Plays locally if YouTube blocks embedding</span>
+        </div>
       </div>
 
       <button id="enterStaircaseBtn" class="btn-primary welcome-enter-btn" type="button">
@@ -189,7 +194,10 @@
   <div class="music-dock" id="musicDock" hidden>
     <div class="music-dock-bar">
       <span id="musicDockLabel">🎵 Soundtrack</span>
-      <button type="button" class="music-dock-toggle" id="musicDockToggle">Hide</button>
+      <div class="music-dock-actions">
+        <a id="musicDockOpenLink" class="music-dock-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Open ↗</a>
+        <button type="button" class="music-dock-toggle" id="musicDockToggle">Hide</button>
+      </div>
     </div>
     <div class="music-frame-wrap" id="musicFrameWrap"></div>
   </div>
@@ -240,10 +248,15 @@
         <textarea id="inputFinaleMsg" rows="4" maxlength="500">You make ordinary days feel warm and unforgettable. I built this tiny staircase just so you'd know how special you are to me. Would you go out for coffee with me sometime?</textarea>
       </label>
 
-      <label class="field">
-        <span>Background Song Link (Spotify / YouTube)</span>
+      <div class="field">
+        <label for="inputSongUrl">Background Song Link (Spotify / YouTube)</label>
         <input type="url" id="inputSongUrl" placeholder="https://open.spotify.com/track/... or https://youtu.be/..." maxlength="240" />
-      </label>
+        <div class="song-file-row">
+          <label class="song-file-btn" for="songFileInput">🎵 Or pick MP3/Audio</label>
+          <input type="file" id="songFileInput" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm" hidden />
+          <span class="song-file-hint" id="songFileHint">Plays locally if YouTube blocks embedding</span>
+        </div>
+      </div>
 
       <div class="field">
         <span>Upload Photos (replaces staircase cards)</span>
@@ -383,6 +396,6 @@
   </div>
 
   <script src="supabase-config.js?v=1"></script>
-  <script src="script.js?v=15"></script>
+  <script src="script.js?v=16"></script>
 </body>
 </html>
