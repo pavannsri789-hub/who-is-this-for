@@ -1,38 +1,68 @@
-# 3D Spiral Memory Staircase
+# Who Is This For — 3D Spiral Memory Staircase
 
-An interactive 3D spiral memory staircase experience with multilingual quotes, consent-based photo uploads, local user accounts, and an owner moderation panel.
+> **Created by Pavan**  
+> Live App: **https://who-is-this-for.vercel.app** · Owner Admin: **https://who-is-this-for.vercel.app/admin.html**
 
-## Features
+An interactive 3D helical/round memory staircase web app where you can personalize a romantic or heartfelt surprise with photos, multilingual non-repetitive quotes, and an explicit consent-gated moderation workflow powered by **Supabase** & **Vercel**.
 
-- **3D Spiral Staircase:** Interactive dark-velvet glass aesthetic with responsive Female/Male accent themes.
-- **Multilingual, Non-Repetitive Quotes:** Supports **Hinglish, Tenglish, Hindi, Telugu, and Tamil** (plus mood-matched lines) without repeating quotes across steps.
-- **Consent-Based Uploads:** Requires explicit user consent before accepting photo submissions (validated server-side, stored outside public static routes).
-- **Local Email/Phone Auth:** Register, sign in, and sign out with an email address or 10–15 digit phone number and password (PBKDF2-HMAC-SHA256 hashing + `HttpOnly; SameSite=Strict` session cookies). Note: SMS/email OTP requires an external gateway in production.
-- **Admin Moderation Panel:** Password-protected dashboard at `/admin.html` to review verified submissions, inspect photos, view registered users, and delete submissions.
+---
+
+## What You Can Do
+
+- **Entry Welcome Gate (`For Her` / `For Him`):** Choose between Rose-Blush (`For Her`) and Midnight-Silver (`For Him`) themes, enter their name (dynamically shown in the header), pick a vibe, and launch the staircase.
+- **3D Spiral Memory Staircase:** Smooth 60fps depth-sorted 3D helical cards with click-to-zoom lightbox, right-rail step jump dots, Auto-Tour climb, and a heart + confetti finale reveal.
+- **Multilingual Non-Repetitive Quote Generator:** Generates unique, mood-matched quotes across **6 languages** (**English**, **Hinglish**, **Tenglish**, **Hindi**, **Telugu**, **Tamil**) and **5 vibes** (`First Crush`, `Deep Love`, `Shy & Secret`, `Flirty & Playful`, `Missing You`) using no-repeat history tracking.
+- **Consent-Gated Photo Uploads & Verification:** Photo upload stays locked until the user checks the explicit No-NSFW/consent checkbox. Verifies raster magic bytes (`JPEG`, `PNG`, `WebP`, `GIF` ≤ 5 MB, max 10 photos) and strips invisible control characters.
+- **Saved Local History:** Automatically saves creations locally (`localStorage`) so users can reload or delete previous staircases anytime.
+- **Supabase Cloud Auth, Storage & RLS:** Users can create accounts / sign in via Supabase Auth, while consented photos are stored in a private bucket (`consented-photos`) and protected by Postgres Row-Level Security (`app_metadata.role = 'admin'`).
+- **Owner Moderation Dashboard (`/admin.html`):** Admin-only dashboard showing consented submissions, parallel-signed private photo thumbnails, captions, and delete controls.
+
+---
 
 ## Project Structure
 
 ```text
-.
-├── index.html      # Main 3D spiral staircase frontend & auth modal
-├── style.css       # Frontend styling & themes
-├── script.js       # Staircase logic, quotes, uploads, & auth wiring
-├── admin.html      # Owner admin moderation dashboard
-├── admin.css       # Admin panel styling
-├── admin.js        # Admin panel logic
-├── server.py       # Python 3 stdlib backend (SQLite + auth + uploads)
-├── vercel.json     # Static routing & security headers for Vercel
-└── .gitignore      # Excludes local data/, uploads/, DBs, secrets, cache
+who-is-this-for/
+├── index.html          # Entry Welcome Gate, 3D Staircase stage, Customizer, History & Auth modal
+├── style.css           # Responsive dark-velvet glass styles, themes (For Her / For Him) & mobile layout
+├── script.js           # 3D helical math, multilingual quote engine, upload verification, history & Supabase/local wiring
+├── supabase-config.js  # Public Supabase project URL & publishable key (no secret keys)
+├── admin.html          # Owner moderation dashboard login & view
+├── admin.css           # Moderation dashboard styles
+├── admin.js            # Supabase Admin Auth check, parallel signed-URL photo loading & deletion
+├── server.py           # Optional zero-dependency Python 3 stdlib local backend (SQLite + auth + local uploads)
+├── vercel.json         # Clean URLs, /admin rewrite & strict HTTP security headers (HSTS, CSP, COOP, CORP)
+├── .gitignore          # Excludes local data/, uploads/, SQLite DBs, .env, caches
+└── README.md           # Project overview, architecture & setup guide
 ```
+
+---
+
+## Architecture & Flow
+
+```mermaid
+flowchart LR
+    U[Visitor / User] -->|1. Select Theme, Name, Language & Vibe| FE[index.html + script.js]
+    FE -->|2. Check Explicit Consent + Magic-Byte Verify| SB_ST[(Supabase Private Storage: consented-photos)]
+    FE -->|3. Insert Consented Metadata + Paths| SB_DB[(Supabase Postgres + RLS)]
+    A[Owner Admin] -->|4. Sign In: app_metadata.role = admin| AD[admin.html + admin.js]
+    AD -->|5. Fetch Consented Rows + 10m Signed URLs| SB_DB
+    AD -->|6. View / Moderate / Delete| SB_ST
+```
+
+---
+
+## Security Layers
+
+- **Vercel HTTP Headers (`vercel.json`):** `Strict-Transport-Security`, `Content-Security-Policy` (`script-src 'self'`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, and `Permissions-Policy`.
+- **Database & Storage Isolation:** Postgres RLS blocks any `INSERT` without `consent_given = true` and restricts `SELECT` / `DELETE` and signed photo access strictly to authenticated admins (`app_metadata.role = 'admin'`).
+- **Upload Hardening:** Blocks SVG/script uploads, verifies real JPEG/PNG/WebP/GIF magic bytes, caps files at 5 MB (max 10 files), and enforces a 30-second submit cooldown.
+
+---
 
 ## Run Locally
 
-Requires Python 3 (standard library only — no `pip install` needed).
-
-**macOS / Linux / Git Bash:**
-```bash
-ADMIN_PASSWORD="your-strong-password" python server.py
-```
+Requires **Python 3** (standard library only — no `pip install` needed):
 
 **Windows (PowerShell):**
 ```powershell
@@ -40,26 +70,9 @@ $env:ADMIN_PASSWORD="your-strong-password"
 python server.py
 ```
 
-- App: `http://localhost:8080`
-- Admin panel: `http://localhost:8080/admin.html`
-- Optional env var: `PORT` (defaults to `8080`). If `ADMIN_PASSWORD` is omitted, a random one is generated and printed in the terminal.
-
-Local submissions and uploaded photos are stored in `data/staircase.db` and `data/uploads/`, which are ignored by Git.
-
-## Push to GitHub
-
+**macOS / Linux / Git Bash:**
 ```bash
-git init
-git add .
-git commit -m "Initial commit: 3D Spiral Memory Staircase"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<your-repo>.git
-git push -u origin main
+ADMIN_PASSWORD="your-strong-password" python server.py
 ```
 
-Before pushing, verify `git status` does **not** include `data/`, `uploads/`, `*.db`, or `.env`.
-
-## Deployment Note (Vercel vs. Persistent Backend)
-
-- **Vercel (`vercel.json`)** serves the **static frontend** (`index.html`, `admin.html`, `style.css`, `script.js`) cleanly with security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`).
-- **Important:** Vercel does **not** run `server.py` persistently or retain local SQLite files and uploaded photos across serverless invocations. For full **persistent SQLite + uploaded photos + user/admin auth**, deploy `server.py` on a persistent host (**Render, Railway, or Fly.io** with a persistent disk), or migrate storage to **Postgres/Supabase + Blob Storage**.
+Then open `http://localhost:8080` (or `http://localhost:8080/admin.html`).

@@ -317,6 +317,50 @@ body.theme-male .mini-pill-btn {
   transform: translateY(-1px);
 }
 
+.creator-credit {
+  margin-top: 16px;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+.creator-credit span {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 0.94rem;
+  color: var(--accent-soft);
+}
+
+.site-credit {
+  position: fixed;
+  bottom: 14px;
+  left: 18px;
+  z-index: 22;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  opacity: 0.62;
+  pointer-events: none;
+}
+.site-credit span {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--accent-soft);
+}
+@media (max-width: 640px) {
+  .site-credit {
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.66rem;
+    opacity: 0.55;
+  }
+  .caption-hud {
+    bottom: 28px;
+  }
+}
+
 .history-list {
   display: flex;
   flex-direction: column;
