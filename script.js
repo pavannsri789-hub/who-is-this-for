@@ -621,7 +621,7 @@ function applyGeneratedQuotes({ lang, mood, name, feelingText }) {
   inputFinaleTitle.value = fTitle;
   inputFinaleMsg.value = fMsg;
 
-  headerTitle.textContent = `For ${safeName}`;
+  headerTitle.textContent = safeName;
   crushNameHeading.textContent = safeName;
   heroSubtitle.textContent = subtitle;
   finaleTitle.textContent = fTitle;
@@ -1134,7 +1134,7 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
 
 document.getElementById("applyCustomBtn").addEventListener("click", () => {
   const name = inputName.value.trim() || "You";
-  headerTitle.textContent = `For ${name}`;
+  headerTitle.textContent = name;
   crushNameHeading.textContent = name;
   heroSubtitle.textContent = inputSubtitle.value.trim() || "Every moment with you is a favorite.";
   finaleTitle.textContent = inputFinaleTitle.value.trim() || "I really like you.";
@@ -1202,13 +1202,13 @@ function applyGenderTheme(gender, resetNameAndSteps = false) {
   });
 
   if (resetNameAndSteps) {
-    welcomeNameInput.value = preset.defaultName;
-    inputName.value = preset.defaultName;
+    welcomeNameInput.value = "";
+    inputName.value = "";
     inputSubtitle.value = preset.subtitle;
     inputFinaleTitle.value = preset.finaleTitle;
     inputFinaleMsg.value = preset.finaleMessage;
-    headerTitle.textContent = `For ${preset.defaultName}`;
-    crushNameHeading.textContent = preset.defaultName;
+    headerTitle.textContent = "Who Is This For";
+    crushNameHeading.textContent = "You";
     heroSubtitle.textContent = preset.subtitle;
     finaleTitle.textContent = preset.finaleTitle;
     finaleMessage.textContent = preset.finaleMessage;
@@ -1398,7 +1398,7 @@ function restoreHistoryEntry(entry) {
   inputFinaleTitle.value = entry.finaleTitle;
   inputFinaleMsg.value = entry.finaleMessage;
 
-  headerTitle.textContent = `For ${entry.name}`;
+  headerTitle.textContent = entry.name;
   crushNameHeading.textContent = entry.name;
   heroSubtitle.textContent = entry.subtitle;
   finaleTitle.textContent = entry.finaleTitle;
