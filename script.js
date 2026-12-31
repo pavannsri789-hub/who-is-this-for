@@ -1,0 +1,1781 @@
+/* Default romantic placeholder artwork generated as crisp SVG data URIs
+   so the site works 100% offline with zero broken images. */
+function makeArtCard(num, title, c1, c2, c3, emoji) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+    <defs>
+      <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${c1}"/>
+        <stop offset="52%" stop-color="${c2}"/>
+        <stop offset="100%" stop-color="${c3}"/>
+      </linearGradient>
+      <radialGradient id="r${num}" cx="50%" cy="38%" r="55%">
+        <stop offset="0%" stop-color="rgba(255,255,255,0.42)"/>
+        <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+      </radialGradient>
+    </defs>
+    <rect width="600" height="760" fill="url(#g${num})"/>
+    <circle cx="300" cy="290" r="240" fill="url(#r${num})"/>
+    <circle cx="110" cy="140" r="4" fill="rgba(255,255,255,0.75)"/>
+    <circle cx="490" cy="190" r="3" fill="rgba(255,255,255,0.65)"/>
+    <circle cx="440" cy="570" r="5" fill="rgba(255,255,255,0.4)"/>
+    <circle cx="150" cy="600" r="3.5" fill="rgba(255,255,255,0.5)"/>
+    <text x="300" y="340" font-size="136" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+    <text x="300" y="495" font-family="Georgia, serif" font-style="italic" font-size="38" fill="rgba(255,250,252,0.92)" text-anchor="middle">${title}</text>
+    <text x="300" y="545" font-family="sans-serif" font-size="16" letter-spacing="5" fill="rgba(255,240,245,0.65)" text-anchor="middle">STEP 0${num} • ADD PHOTO</text>
+  </svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+// Multilingual Non-Repetitive Quote Engine (shuffled pools + no-repeat history)
+const QUOTE_POOLS = {
+  english: {
+    subtitle: {
+      crush: "A quiet little universe built around the way you make me smile.",
+      deep: "Every step here holds a piece of how deeply you matter to me.",
+      shy: "Things I never found the courage to say out loud—until now.",
+      flirty: "Fair warning: scrolling down might make you blush a little.",
+      miss: "For every moment I wished you were right beside me."
+    },
+    finaleTitle: {
+      crush: "I really like you, {name}.",
+      deep: "I'm falling for you, {name}.",
+      shy: "It's always been you, {name}.",
+      flirty: "So… coffee with me, {name}?",
+      miss: "Wish you were here, {name}."
+    },
+    finaleMsg: {
+      crush: "You turned normal days into my favorite stories. {feeling} Would you go out for coffee with me sometime?",
+      deep: "Nothing feels as warm or real as being near you. {feeling} Thank you for being my favorite part of life.",
+      shy: "I kept rewriting this a hundred times because you deserve the sweetest words. {feeling} Just wanted you to know.",
+      flirty: "I built a whole 3D staircase just to get your attention—pretty smooth, right? {feeling} Your move now.",
+      miss: "Distance only makes me notice how much space you take up in my mind. {feeling} Can't wait to see you soon."
+    },
+    yesResponse: "Best moment ever! Text me when you're free ✨",
+    lines: {
+      crush: [
+        "The first time you smiled, the whole room went soft.",
+        "I catch myself grinning whenever your name lights up my screen.",
+        "Somehow every sunset reminds me of your warmth.",
+        "Five minutes talking to you always turns into hours.",
+        "Your laugh is honestly my favorite sound in the world.",
+        "You have this effortless magic you don't even realize.",
+        "Half my playlist quietly reminds me of you now.",
+        "I keep noticing the little things you do—and loving all of them.",
+        "One glance from you could fix an entire rough week.",
+        "I never believed in instant chemistry until you.",
+        "You feel like a song I never want to hit skip on.",
+        "Even the ordinary days look cinematic around you.",
+        "Still haven't figured out how someone can be this effortlessly cute.",
+        "Every step up here is just an excuse to think about you."
+      ],
+      deep: [
+        "You feel like home in a world that rushes too fast.",
+        "With you, silence feels just as comfortable as laughter.",
+        "Loving the way you see the world makes me fall harder.",
+        "You're the calm after every loud, exhausting day.",
+        "Every memory with you becomes one I want to replay forever.",
+        "You make me want to be the gentlest version of myself.",
+        "No matter where the day goes, my thoughts drift back to you.",
+        "Some people enter your life and suddenly colors look brighter.",
+        "I don't need perfect moments—just real ones with you.",
+        "If hearts had bookmarks, every favorite page would be you.",
+        "Thank you for existing so kindly in my chaos.",
+        "You are proof that the best things arrive unexpectedly.",
+        "My favorite future is literally any one that has you in it.",
+        "Every heartbeat whispers your name a little softer than before."
+      ],
+      shy: [
+        "I probably look away too fast—only because I'm afraid you'll notice.",
+        "I practiced saying hi to you ten times in my head.",
+        "Every time you come closer, I forget what I was saying.",
+        "I keep all our little conversations saved in my memory.",
+        "Maybe this staircase says what my nervous voice couldn't.",
+        "I notice you even in the most crowded rooms.",
+        "Sometimes I type a message, smile, and delete it twice.",
+        "Being shy around you is basically my full-time hobby now.",
+        "You have no idea how often you cross my mind quietly.",
+        "I never meant to catch feelings this softly—yet here I am.",
+        "Just seeing you from afar still makes my whole day lighter.",
+        "If courage had a face, it would be me finally sending you this.",
+        "My heart keeps dropping hints my mouth refuses to say.",
+        "I hope reading this makes you smile the way you make me smile."
+      ],
+      flirty: [
+        "Are you Wi-Fi? Because I'm definitely feeling a strong connection.",
+        "Not fair looking that good without a warning label.",
+        "I'm not a photographer, yet I can totally picture us together.",
+        "If being adorable were a crime, you'd be serving life.",
+        "Honestly, you owe me coffee for living rent-free in my mind.",
+        "Plot twist: I didn't make this because I was bored.",
+        "You're my favorite distraction—and I'm not even sorry.",
+        "Tell me your free evening so I can plan our best date.",
+        "Pretty sure my screen blushes whenever you text first.",
+        "Is it getting warmer in here, or did you just scroll past?",
+        "Saving the best table in town just for you and me.",
+        "Warning: hanging out with me causes excessive smiling.",
+        "You stole my attention—might as well steal my heart too.",
+        "Okay, admit it—you're smiling right now, aren't you?"
+      ],
+      miss: [
+        "I still replay our last conversation like my favorite movie.",
+        "Wish I could fast-forward straight to seeing you again.",
+        "Every good moment feels half-finished without telling you.",
+        "Late nights feel a little too quiet without your texts.",
+        "Even miles away, you're still the closest thing to my heart.",
+        "Counting days feels slower whenever I'm missing you.",
+        "I saw something funny today and reached for my phone—for you.",
+        "The sky looks softer tonight; wish you were watching it with me.",
+        "Missing you is weirdly warm—it just proves how real this is.",
+        "I keep saving stories just to hear your laugh next time.",
+        "Some songs hit twice as hard when you're not around.",
+        "Just one hug from you would reset my whole week.",
+        "If thoughts could teleport, I'd be sitting right next to you.",
+        "Until we meet again, keep smiling for me."
+      ]
+    }
+  },
+  hinglish: {
+    subtitle: {
+      crush: "Ek chhoti si duniya jo bas tumhari muskaan ke liye banayi hai.",
+      deep: "Har ek kadam me woh pyaar hai jo lafzon me nahi aata.",
+      shy: "Woh baatein jo samne bolne me sharam aati thi—aaj likh di.",
+      flirty: "Warning: neeche scroll karne se halka blush aa sakta hai.",
+      miss: "Har us pal ke liye jab tumhari kami sabse zyada mehsoos hui."
+    },
+    finaleTitle: {
+      crush: "Mujhe tum pasand ho, {name}.",
+      deep: "Dil aa gaya hai tumpe, {name}.",
+      shy: "Bas tum hi ho, {name}.",
+      flirty: "Toh… coffee date pakki, {name}?",
+      miss: "Bahut yaad aati ho, {name}."
+    },
+    finaleMsg: {
+      crush: "Tumhare hone se aam din bhi khaas ban jaate hain. {feeling} Ek coffee saath chaloge?",
+      deep: "Tumhare paas jo sukoon milta hai, woh kahin aur nahi. {feeling} Hamesha mere saath aise hi rehna.",
+      shy: "Yeh message das baar likh ke mitaya hai kyunki tum best deserve karte ho. {feeling} Bas batana tha.",
+      flirty: "Itna bada 3D staircase banaya hai sirf tumhe impress karne ke liye—ab toh haan banta hai na? {feeling}",
+      miss: "Doori ne aur samjha diya ki tum mere liye kitne zaroori ho. {feeling} Jaldi milte hain na."
+    },
+    yesResponse: "Sabse best moment! Free hote hi text karna ✨",
+    lines: {
+      crush: [
+        "Pehli baar jab tum muskuraaye, poori duniya tham si gayi thi.",
+        "Tumhara naam screen pe aate hi chehre pe apne aap smile aa jaati hai.",
+        "Shaam ki dhoop bhi ab tumhari tarah soft lagne lagi hai.",
+        "Tumse paanch minute ki baat kab ghanton me badal jaati hai, pata hi nahi chalta.",
+        "Tumhari hasi sach me meri favorite sound ban chuki hai.",
+        "Bina koshish kiye itna magic kaise kar lete ho?",
+        "Meri aadhi playlist ab chupchaap tumhari yaad dilati hai.",
+        "Chhoti-chhoti baatein notice karna ab meri aadat ban gayi hai.",
+        "Tumhari ek nazar poore haftey ki thakaan mita sakti hai.",
+        "Aaj tak sirf suna tha connection ke baare me—tumse milke samjha.",
+        "Tum us gaane jaise ho jise main kabhi skip nahi karna chahta.",
+        "Aam din bhi tumhare aate hi filmy lagne lagte hain.",
+        "Sach kahu? Itna cute hona illegal hona chahiye.",
+        "Is staircase ka har kadam bas tumhare liye ek chhota sa ishara hai."
+      ],
+      deep: [
+        "Is bhaagti duniya me tum ek pyaare se ghar jaise lagte ho.",
+        "Tumhare saath khamoshi bhi baaton jitni hi haseen lagti hai.",
+        "Jis pyaar se tum sabko dekhte ho, usi pe dil har baar haarta hai.",
+        "Mere sabse mushkil din ka sabse shaant hissa tum ho.",
+        "Tumhare saath har yaad ko baar-baar jeene ka mann karta hai.",
+        "Tumhari wajah se mujhe apna best version banne ka mann karta hai.",
+        "Din kahin bhi guzre, khayal aakhir me tumpe hi aake rukta hai.",
+        "Kuch log zindagi me aate hi sab rang gehre kar dete hain.",
+        "Mujhe perfect pal nahi chahiye—bas tumhare saath asli pal.",
+        "Agar dil me bookmark hota, toh har favorite page tum hote.",
+        "Shukriya meri duniya ko itna pyaara banane ke liye.",
+        "Tum us khubsurat ittefaq jaise ho jiski dua maine maangi thi.",
+        "Har kal me bas tumhara saath dikhta hai.",
+        "Har dhadkan dheere se ab bas tumhara hi naam leti hai."
+      ],
+      shy: [
+        "Nazrein jaldi hata leta hoon—kahin tumhe pata na chal jaaye.",
+        "Tumhe 'hi' bolne se pehle man me das baar practice karta hoon.",
+        "Tum paas aate hi main bhool jaata hoon ki kya bolne wala tha.",
+        "Humari chhoti-chhoti baatein maine dil me save karke rakhi hain.",
+        "Shayad yeh page woh keh de jo meri hichkichahat nahi keh paayi.",
+        "Bheed me bhi meri nazar sabse pehle tumhe hi dhoondhti hai.",
+        "Kabhi message type karta hoon, muskuraata hoon, aur delete kar deta hoon.",
+        "Tumhare samne nervous hona ab mera full-time kaam ban gaya hai.",
+        "Tumhe andaza bhi nahi din me kitni baar chupke se yaad aate ho.",
+        "Socha nahi tha itni khamoshi se dil lag jaayega.",
+        "Bas door se dekh lene se bhi din halka ho jaata hai.",
+        "Yeh link bhejne me maine apni poori himmat laga di hai.",
+        "Dil baar-baar ishara karta hai, par zubaan chup reh jaati hai.",
+        "Ummeed hai yeh padhkar tum bhi utna hi muskuraao jitna main."
+      ],
+      flirty: [
+        "Kya tum Wi-Fi ho? Kyunki dil seedha connect ho gaya hai.",
+        "Bina warning label ke itna achha dikhna galat baat hai.",
+        "Photographer nahi hoon, par humari vibe saath me perfect dikh rahi hai.",
+        "Mere dimaag me rent-free rehne ka coffee bil toh banta hai.",
+        "Sach batao—yeh dekh kar thodi si smile aayi na?",
+        "Plot twist: maine yeh bore hoke nahi banaya hai.",
+        "Tum mere sabse favorite distraction ho.",
+        "Apna free evening bata do, baaki sab mujhpe chhod do.",
+        "Screen bhi blush kar deti hai jab tum pehle text karte ho.",
+        "Aaj mausam garam hai ya bas tumhari entry hui hai?",
+        "Shehar ki sabse achhi café table reserve karne ka soch raha hoon.",
+        "Mere saath ghoomoge toh zyada hasne ki aadat pad jaayegi.",
+        "Dhyan toh chura hi liya hai, ab dil bhi le jaao.",
+        "Chalo maano, aisa surprise kisi ne pehle nahi diya hoga!"
+      ],
+      miss: [
+        "Humari aakhiri baat abhi bhi favorite movie ki tarah repeat hoti hai.",
+        "Kaash time ko fast-forward karke seedha tumse mil sakoon.",
+        "Koi bhi achha pal adhoora lagta hai jab tak tumhe na bataoon.",
+        "Raatein bina tumhare text ke bahut shaant lagti hain.",
+        "Door hoke bhi tum dil ke sabse kareeb ho.",
+        "Tumhe miss karte waqt har ghanta do guna lamba lagta hai.",
+        "Aaj kuch funny dekha aur haath seedha tumhare chat pe gaya.",
+        "Aasmaan aaj bahut pyaara hai—kaash saath dekh paate.",
+        "Tumhari yaad aana bhi achha lagta hai, ehsaas asli lagta hai.",
+        "Agli baar milne ke liye hazaar baatein jama karke rakhi hain.",
+        "Kuch gaane tumhari kami aur gehri kar dete hain.",
+        "Bas ek mulaqat poore haftey ka mood theek kar degi.",
+        "Agar khayal teleport ho paate, toh abhi tumhare paas hota.",
+        "Jab tak milte nahi, mere liye aise hi muskuraate rehna."
+      ]
+    }
+  },
+  hindi: {
+    subtitle: {
+      crush: "तुम्हारी एक मुस्कान के नाम ये छोटी सी दुनिया।",
+      deep: "हर सीढ़ी पर वो एहसास है जो शब्दों से ज़्यादा गहरा है।",
+      shy: "वो बातें जो सामने कह न सका, आज यहाँ लिख दी हैं।",
+      flirty: "थोड़ा संभल कर स्क्रॉल करना, मुस्कान आ सकती है।",
+      miss: "हर उस पल के लिए जब तुम्हारी बहुत याद आई।"
+    },
+    finaleTitle: {
+      crush: "मुझे तुम बहुत पसंद हो, {name}।",
+      deep: "दिल बस तुम पर आ गया है, {name}।",
+      shy: "हमेशा तुम ही थे, {name}।",
+      flirty: "तो… एक कॉफ़ी साथ चलोगी, {name}?",
+      miss: "बहुत याद आ रही है, {name}।"
+    },
+    finaleMsg: {
+      crush: "तुम्हारे आने से आम दिन भी खास हो गए हैं। {feeling} क्या कभी कॉफ़ी पर चलें?",
+      deep: "तुम्हारे पास जो सुकून है, वो कहीं और नहीं मिलता। {feeling} बस यूँ ही साथ रहना।",
+      shy: "यह संदेश कई बार लिखकर मिटाया है क्योंकि तुम सबसे ख़ास हो। {feeling} बस कहना था।",
+      flirty: "पूरा 3D स्टेयरकेस तुम्हारे लिए बनाया है—अब तो हाँ बनती है ना? {feeling}",
+      miss: "दूरी ने और अहसास दिला दिया कि तुम कितने ख़ास हो। {feeling} जल्दी मिलते हैं।"
+    },
+    yesResponse: "सबसे खूबसूरत पल! फ़्री होते ही बताना ✨",
+    lines: {
+      crush: [
+        "तुम्हारी पहली मुस्कान पर जैसे पूरा वक़्त ठहर गया था।",
+        "तुम्हारा नाम देखते ही चेहरे पर अपने आप खुशी आ जाती है।",
+        "हर ढलती शाम अब तुम्हारी तरह प्यारी लगती है।",
+        "तुमसे पाँच मिनट की बात कब घंटों में बदल जाती है, पता नहीं चलता।",
+        "तुम्हारी हँसी मेरी सबसे पसंदीदा आवाज़ बन गई है।",
+        "बिना कोशिश किए इतनी जादुई कैसे लग लेती हो?",
+        "मेरी प्लेलिस्ट के आधे गाने अब तुम्हारी याद दिलाते हैं।",
+        "तुम्हारी छोटी-छोटी बातें अब मुझे बहुत पसंद आने लगी हैं।",
+        "तुम्हारी एक झलक पूरे हफ़्ते की थकान दूर कर देती है।",
+        "तुम उस गीत की तरह हो जिसे कभी बंद करने का मन नहीं करता।",
+        "साधारण दिन भी तुम्हारे साथ फ़िल्मी लगने लगते हैं।",
+        "दिल आजकल हर बहाने से बस तुम्हें ही सोचता है।"
+      ],
+      deep: [
+        "इस तेज़ दुनिया में तुम एक प्यारे से घर जैसे लगते हो।",
+        "तुम्हारे साथ ख़ामोशी भी उतनी ही सुकून देती है।",
+        "तुम्हारी सादगी पर दिल हर बार नया होकर हार जाता है।",
+        "थके हुए दिन का सबसे शांत और खूबसूरत हिस्सा तुम हो।",
+        "तुम्हारे साथ हर लम्हा दोबारा जीने का मन करता है।",
+        "तुम्हें देखकर हमेशा बेहतर इंसान बनने की प्रेरणा मिलती है।",
+        "कुछ लोग ज़िंदगी में आकर हर रंग और गहरा कर देते हैं।",
+        "मुझे परफेक्ट पल नहीं चाहिए—बस तुम्हारे साथ सच्चे पल।",
+        "दिल के हर पन्ने पर बस तुम्हारा नाम लिखा है।",
+        "हर धड़कन अब धीरे से सिर्फ़ तुम्हारा नाम लेती है।"
+      ],
+      shy: [
+        "नज़रें जल्दी चुरा लेता हूँ—कहीं तुम्हें पता न चल जाए।",
+        "तुमसे 'हैलो' कहने से पहले मन में दस बार सोचता हूँ।",
+        "तुम पास आती हो तो मैं कहना क्या था, भूल जाता हूँ।",
+        "हमारी छोटी-छोटी बातें मैंने यादों में सहेज रखी हैं।",
+        "शायद ये पन्ना वो कह दे जो मेरी झिझक नहीं कह सकी।",
+        "भीड़ में भी आँखें सबसे पहले तुम्हें ही ढूँढती हैं।",
+        "तुम्हें अंदाज़ा नहीं दिन में कितनी बार चुपके से याद आते हो।",
+        "बस दूर से देख लेने से भी दिन हल्का हो जाता है।",
+        "ये लिंक भेजने में मैंने अपनी पूरी हिम्मत जुटाई है।",
+        "उम्मीद है इसे पढ़कर तुम्हारे चेहरे पर प्यारी सी मुस्कान आए।"
+      ],
+      flirty: [
+        "बिना चेतावनी के इतना अच्छा दिखना थोड़ा ग़लत है।",
+        "मेरे दिमाग़ में रहने का एक कॉफ़ी बिल तो बनता है।",
+        "सच बताना—इसे देखकर हल्की सी मुस्कान आई ना?",
+        "तुम मेरा सबसे प्यारा डिस्ट्रैक्शन बन चुके हो।",
+        "अपना फ़्री टाइम बता दो, बाकी प्लान मुझ पर छोड़ दो।",
+        "ध्यान तो चुरा ही लिया, अब दिल भी ले जाओ।",
+        "ऐसा सरप्राइज़ पहले कभी किसी ने दिया है?",
+        "शहर की सबसे अच्छी कॉफ़ी तुम्हारे नाम रिज़र्व है।"
+      ],
+      miss: [
+        "हमारी आख़िरी बातचीत आज भी बार-बार याद आती है।",
+        "काश वक़्त आगे बढ़ाकर सीधे तुमसे मिल पाता।",
+        "अच्छा पल अधूरा लगता है जब तक तुम्हें न बताऊँ।",
+        "रातें तुम्हारे मैसेज के बिना थोड़ी शांत लगती हैं।",
+        "दूर रहकर भी तुम दिल के सबसे करीब हो।",
+        "अगली मुलाक़ात के लिए बहुत सी बातें जमा कर रखी हैं।",
+        "आज आसमान बहुत सुंदर था—काश साथ देखते।",
+        "जब तक मिलते नहीं, मेरे लिए ऐसे ही मुस्कुराते रहना।"
+      ]
+    }
+  },
+  tenglish: {
+    subtitle: {
+      crush: "Nee chirunavvu kosam kattina oka chinna andamaina prapancham.",
+      deep: "Maatallo cheppaleni naa premaku prathi mettu oka gurthu.",
+      shy: "Nee mundhu cheppadaaniki dhairyam leni maatalu ikkada raashaanu.",
+      flirty: "Jaagrattaga scroll cheyi—chinna navvu raavochu!",
+      miss: "Neevu gurthochina prathi kshanaaniki ee chinna kaanuka."
+    },
+    finaleTitle: {
+      crush: "Nuvvante naaku chaala ishtam, {name}.",
+      deep: "Naa manasu neeke ankitham, {name}.",
+      shy: "Eppatiki nuvve, {name}.",
+      flirty: "Mari… naatho coffee ki vasthava, {name}?",
+      miss: "Ninnu chaala miss avuthunnaanu, {name}."
+    },
+    finaleMsg: {
+      crush: "Nuvvu unnapati nundi saadhaarana rojulu kooda prathyekanga maaraayi. {feeling} Okasari coffee ki veldaama?",
+      deep: "Nee daggara dorike prashaanthatha ekkadaa dorakadhu. {feeling} Eppatiki ilaage naa pakkana undu.",
+      shy: "Ee message enno saarlu raasi maarchaanu—endukante nuvvu naaku antha prathyekam. {feeling}",
+      flirty: "Nee kosame 3D staircase cheshaanu—ippudaina okay antaava? {feeling}",
+      miss: "Dooram perigekoddi nuvvu naakentha mukhyamo marinthaa arthamavuthondhi. {feeling} Thwaralo kaluddaam."
+    },
+    yesResponse: "Best moment! Free ainappudu message cheyi ✨",
+    lines: {
+      crush: [
+        "Modhatisaari nuvvu navvinappudu naa prapanchame aagipoyinatlu anipinchindhi.",
+        "Screen meeda nee peru kanipisthe chaalu, naaku theliyakundane navvosthundhi.",
+        "Prathi saayanthram neelaage vechaga, andamga anipisthundhi.",
+        "Neetho aidhu nimishaalu maatlaadithe gantalu ela gadichipothaayo theleedhu.",
+        "Nee navvu nijamga naa favourite sound ayipoyindhi.",
+        "Naa playlist lo sagam paatalu ippudu ninne gurthu chesthaayi.",
+        "Nee chinna chinna alavaatlanni naaku chaala nachuthunnaayi.",
+        "Nee oka choopu naa alasatananthaa maayam chesthundhi.",
+        "Eppudu choodani oka chinna magic nee daggara undhi.",
+        "Roju roju nee meeda naa ishtam inkonchem peruguthundhi.",
+        "Prathi mettu nee gurinchi aalochinchadaanike oka chinna saaku.",
+        "Saadhaarana rojulu kooda neetho unte cinema laaga anipisthaayi."
+      ],
+      deep: [
+        "Ee busy prapancham lo nuvvu naaku oka andamaina intilaantivi.",
+        "Neetho unnappudu mounam kooda chaala andamga untundhi.",
+        "Nuvvu choope manchithaname nannu prathisaari aakattukuntundhi.",
+        "Naa prathi manchi aalochana nee daggare modhalavuthundhi.",
+        "Neetho gadipina prathi kshanam malli malli jeevinchaalanipisthundhi.",
+        "Naa bhavishyathu lo prathi page lo nee peru undaalani korukuntunna.",
+        "Nuvvu naa jeevitham loki vachaake rangulanni marinthaa andamga maaraayi.",
+        "Thanks naa rojulanu intha andamga maarchinandhuku.",
+        "Manasulo bookmark unte, prathi favourite page nuvve.",
+        "Nuvvu naaku dorkadam nijamga oka andamaina adrushtam."
+      ],
+      shy: [
+        "Neeku thelusthundhemo ani kallu pakkaku thippukuntaanu.",
+        "Neeku 'hi' cheppe mundhu manasulo padhisaarlu practice chestha.",
+        "Nuvvu daggariki vasthe nenem cheppaalo marchipotha.",
+        "Ee page naa siggu valla cheppaleni maatalanu chepthundhemo.",
+        "Entha pedda gumpulo aina naa kallu ninne vethukuthaayi.",
+        "Rojulo enno saarlu nee gurinchi nishabdanga aalochisthaanu.",
+        "Neeku ee link pampadaaniki naa poorthi dhairyam vaadaanu.",
+        "Idhi chadivi nuvvu chinnaga navvithe naaku adhe chaalu.",
+        "Message type chesi, navvi, rendu saarlu delete chesi pampaanu.",
+        "Nee pakkana nervous avvadam ippudu naa routine ayipoyindhi."
+      ],
+      flirty: [
+        "Intha andamga kanipinchadaaniki chinna warning ivvaali kadha!",
+        "Naa manasulo free ga untunnandhuku oka coffee baaki unnaav.",
+        "Nijam cheppu—ippudu navvuthunnaav kadha?",
+        "Nuvvu naa favourite distraction ayipoyaav.",
+        "Nee free time cheppu, manchi date plan chestha.",
+        "Manasu dhochesukunnaav—ippudu ee staircase kooda neeke.",
+        "Ilaanti surprise eppudaina vachindhaa?",
+        "Mana iddariki best coffee table ready!",
+        "Nuvvu first text chesthe naa phone screen kooda blush avuthundhi.",
+        "Plot twist: bore kotti kaadhu, nee kosame cheshaanu!"
+      ],
+      miss: [
+        "Mana chivari sambhaashana naaku malli malli gurthosthoone untundhi.",
+        "Kaalam mundhukelli ventane ninnu kalavaalanipisthondhi.",
+        "Edhaina manchi jarigithe mundhu neeke cheppaalanipisthundhi.",
+        "Nee message lekunda raathrulu konchem nishabdanga untaayi.",
+        "Dooramga unnaa naa gundeku nuvve daggaraga unnaav.",
+        "Tharvaatha kalisinappudu cheppadaaniki enno kathalu daachaanu.",
+        "Eeroju aakaasham chaala andamga undhi—nuvvu unte baagundedhi.",
+        "Malli kalisedhaaka naa kosam ilaage navvuthu undu.",
+        "Ninnu miss avvadam kooda oka rakamaina sweet feeling.",
+        "Oka chinna hug tho naa week motham reset avuthundhi."
+      ]
+    }
+  },
+  telugu: {
+    subtitle: {
+      crush: "నీ చిరునవ్వు కోసం కట్టిన ఒక చిన్న అందమైన ప్రపంచం.",
+      deep: "మాటల్లో చెప్పలేని నా ప్రేమకు ప్రతి మెట్టు ఒక గుర్తు.",
+      shy: "నీ ముందు చెప్పడానికి ధైర్యం లేని మాటలు ఇక్కడ రాశాను.",
+      flirty: "జాగ్రత్తగా స్క్రోల్ చేయి—చిన్న నవ్వు రావచ్చు!",
+      miss: "నీవు గుర్తొచ్చిన ప్రతి క్షణానికి ఈ చిన్న కానుక."
+    },
+    finaleTitle: {
+      crush: "నువ్వంటే నాకు చాలా ఇష్టం, {name}.",
+      deep: "నా మనసు నీకే అంకితం, {name}.",
+      shy: "ఎప్పటికీ నువ్వే, {name}.",
+      flirty: "మరి… నాతో కాఫీకి వస్తావా, {name}?",
+      miss: "నిన్ను చాలా మిస్ అవుతున్నాను, {name}."
+    },
+    finaleMsg: {
+      crush: "నువ్వు ఉన్నప్పటి నుండి సాధారణ రోజులు కూడా ప్రత్యేకంగా మారాయి. {feeling} ఒకసారి కాఫీకి వెళ్దామా?",
+      deep: "నీ దగ్గర దొరికే ప్రశాంతత ఎక్కడా దొరకదు. {feeling} ఎప్పటికీ ఇలాగే నా పక్కన ఉండు.",
+      shy: "ఈ మెసేజ్ ఎన్నోసార్లు రాసి మార్చాను—ఎందుకంటే నువ్వు నాకు అంత ప్రత్యేకం. {feeling}",
+      flirty: "నీ కోసమే 3D స్టేర్‌కేస్ చేశాను—ఇప్పుడైనా ఓకే అంటావా? {feeling}",
+      miss: "దూరం పెరిగేకొద్దీ నువ్వు నాకెంత ముఖ్యమో మరింత అర్థమవుతోంది. {feeling} త్వరలో కలుద్దాం."
+    },
+    yesResponse: "బెస్ట్ మూమెంట్! ఫ్రీ అయినప్పుడు మెసేజ్ చేయి ✨",
+    lines: {
+      crush: [
+        "మొదటిసారి నువ్వు నవ్వినప్పుడు నా ప్రపంచమే ఆగిపోయినట్లు అనిపించింది.",
+        "స్క్రీన్ మీద నీ పేరు కనిపిస్తే చాలు, నాకు తెలియకుండానే నవ్వొస్తుంది.",
+        "ప్రతి సాయంత్రం నీలాగే వెచ్చగా, అందంగా అనిపిస్తుంది.",
+        "నీతో ఐదు నిమిషాలు మాట్లాడితే గంటలెలా గడిచిపోతాయో తెలీదు.",
+        "నీ నవ్వు నిజంగా నా ఫేవరెట్ సౌండ్ అయిపోయింది.",
+        "నా ప్లేలిస్ట్‌లో సగం పాటలు ఇప్పుడూ నిన్నే గుర్తుచేస్తాయి.",
+        "నీ చిన్న చిన్న అలవాట్లన్నీ నాకు చాలా నచ్చుతున్నాయి.",
+        "నీ ఒక చూపు నా అలసటనంతా మాయం చేస్తుంది."
+      ],
+      deep: [
+        "ఈ బిజీ ప్రపంచంలో నువ్వు నాకు ఒక అందమైన ఇంటిలాంటివి.",
+        "నీతో ఉన్నప్పుడు మౌనం కూడా చాలా అందంగా ఉంటుంది.",
+        "నువ్వు చూపే మంచితనమే నన్ను ప్రతిసారీ ఆకట్టుకుంటుంది.",
+        "నా ప్రతి మంచి ఆలోచన నీ దగ్గరే మొదలవుతుంది.",
+        "నీతో గడిపిన ప్రతి క్షణం మళ్ళీ మళ్ళీ జీవించాలనిపిస్తుంది.",
+        "నా భవిష్యత్తులో ప్రతి పేజీలో నీ పేరు ఉండాలని కోరుకుంటున్నా.",
+        "నువ్వు నా జీవితంలోకి వచ్చాకే రంగులన్నీ మరింత అందంగా మారాయి.",
+        "థాంక్స్ నా రోజులను ఇంత అందంగా మార్చినందుకు."
+      ],
+      shy: [
+        "నీకు తెలుస్తుందేమో అని కళ్ళు పక్కకు తిప్పుకుంటాను.",
+        "నీకు 'హాయ్' చెప్పే ముందు మనసులో పదిసార్లు ప్రాక్టీస్ చేస్తా.",
+        "నువ్వు దగ్గరికి వస్తే నేనేం చెప్పాలో మర్చిపోతా.",
+        "ఈ పేజీ నా సిగ్గు వల్ల చెప్పలేని మాటలను చెప్తుందేమో.",
+        "ఎంత పెద్ద గుంపులోనైనా నా కళ్ళు నిన్నే వెతుకుతాయి.",
+        "రోజులో ఎన్నోసార్లు నీ గురించి నిశ్శబ్దంగా ఆలోచిస్తాను.",
+        "నీకు ఈ లింక్ పంపడానికి నా పూర్తి ధైర్యం వాడాను.",
+        "ఇది చదివి నువ్వు చిన్నగా నవ్వితే నాకు అదే చాలు."
+      ],
+      flirty: [
+        "ఇంత అందంగా కనిపించడానికి చిన్న వార్నింగ్ ఇవ్వాలి కదా!",
+        "నా మనసులో ఉచితంగా ఉంటున్నందుకు ఒక కాఫీ బాకీ ఉన్నావ్.",
+        "నిజం చెప్పు—ఇప్పుడు నవ్వుతున్నావ్ కదా?",
+        "నువ్వు నా ఫేవరెట్ డిస్ట్రాక్షన్ అయిపోయావ్.",
+        "నీ ఫ్రీ టైం చెప్పు, మంచి డేట్ ప్లాన్ చేస్తా.",
+        "మనసు దోచేసుకున్నావ్—ఇప్పుడు ఈ స్టేర్‌కేస్ కూడా నీకే.",
+        "ఇలాంటి సర్‌ప్రైజ్ ఎప్పుడైనా వచ్చిందా?",
+        "మన ఇద్దరికీ బెస్ట్ కాఫీ టేబుల్ రెడీ!"
+      ],
+      miss: [
+        "మన చివరి సంభాషణ నాకు మళ్ళీ మళ్ళీ గుర్తొస్తూనే ఉంటుంది.",
+        "కాలం ముందుకెళ్ళి వెంటనే నిన్ను కలవాలనిపిస్తోంది.",
+        "ఏదైనా మంచి జరిగితే ముందు నీకే చెప్పాలనిపిస్తుంది.",
+        "నీ మెసేజ్ లేకుండా రాత్రులు కొంచెం నిశ్శబ్దంగా ఉంటాయి.",
+        "దూరంగా ఉన్నా నా గుండెకు నువ్వే దగ్గరగా ఉన్నావ్.",
+        "తర్వాత కలిసినప్పుడు చెప్పడానికి ఎన్నో కథలు దాచాను.",
+        "ఈరోజు ఆకాశం చాలా అందంగా ఉంది—నువ్వు ఉంటే బాగుండేది.",
+        "మళ్ళీ కలిసేదాకా నా కోసం ఇలాగే నవ్వుతూ ఉండు."
+      ]
+    }
+  },
+  tamil: {
+    subtitle: {
+      crush: "உன் சிரிப்புக்காக உருவாக்கிய ஒரு சின்ன அழகான உலகம்.",
+      deep: "வார்த்தைகளில் சொல்ல முடியாத என் அன்பின் ஒவ்வொரு படியும்.",
+      shy: "நேரில் சொல்லத் தயங்கிய விஷயங்களை இங்கே எழுதியிருக்கிறேன்.",
+      flirty: "கவனமா ஸ்க்ரோல் பண்ணு—சின்ன வெட்கம் வரலாம்!",
+      miss: "உன் நினைவு வந்த ஒவ்வொரு நொடிக்கும் இந்த சிறிய பரிசு."
+    },
+    finaleTitle: {
+      crush: "எனக்கு உன்னை ரொம்ப பிடிக்கும், {name}.",
+      deep: "என் மனசு முழுசா உன்னோடதான், {name}.",
+      shy: "எப்போதுமே நீதான், {name}.",
+      flirty: "அப்போ… ஒரு காபி போகலாமா, {name}?",
+      miss: "உன்னை ரொம்ப மிஸ் பண்றேன், {name}."
+    },
+    finaleMsg: {
+      crush: "நீ வந்ததுல இருந்து சாதாரண நாட்களும் அழகாகிடுச்சு. {feeling} ஒருநாள் காபிக்கு போகலாமா?",
+      deep: "உன் பக்கத்தில் இருக்கும் அமைதி வேற எங்கேயும் கிடைக்காது. {feeling} எப்பவும் இப்படியே இரு.",
+      shy: "இந்த மெசேஜை பலமுறை எழுதி அழிச்சிருக்கேன்—நீ அவ்வளவு ஸ்பெஷல். {feeling}",
+      flirty: "உனக்காகவே 3D ஸ்டேர்கேஸ் பண்ணிருக்கேன்—இப்போவாச்சும் ஓகே சொல்லுவியா? {feeling}",
+      miss: "தூரம் தான் நீ எனக்கு எவ்வளவு முக்கியம்ன்னு புரிய வச்சது. {feeling} சீக்கிரம் சந்திப்போம்."
+    },
+    yesResponse: "சூப்பர் மொமென்ட்! ஃப்ரீயா இருக்கும்போது மெசேஜ் பண்ணு ✨",
+    lines: {
+      crush: [
+        "முதல் முறை நீ சிரிச்சப்போ, என் உலகமே கொஞ்சம் நின்னு போச்சு.",
+        "ஸ்க்ரீன்ல உன் பேர் வந்தாலே, என் முகத்துல தானா சிரிப்பு வந்துடும்.",
+        "உன்னோட அஞ்சு நிமிஷம் பேசினாலும் மணி நேரமே போயிடும்.",
+        "உன் சிரிப்புதான் இப்போ என் ஃபேவரைட் சவுண்ட்.",
+        "என் பிளேலிஸ்ட்ல பாதி பாட்டு உன்னைதான் நினைவுபடுத்துது.",
+        "உன் சின்ன சின்ன பழக்கங்கள் எல்லாமே எனக்கு ரொம்ப பிடிக்குது.",
+        "உன் ஒரு பார்வை என் எல்லா சோர்வையும் போக்கிடும்.",
+        "சாதாரண நாட்களும் உன்னோட இருக்கும்போது சினிமா மாதிரி இருக்கு."
+      ],
+      deep: [
+        "இந்த வேகமான உலகத்துல நீ ஒரு அழகான வீடு மாதிரி.",
+        "உன் கூட இருக்கும்போது மௌனமும் ரொம்ப அழகா இருக்கும்.",
+        "உன் நல்ல மனசுதான் என்னை மறுபடியும் மறுபடியும் ஈர்க்குது.",
+        "என் ஒவ்வொரு நாளும் உன் நினைவோடதான் முடியுது.",
+        "உன்னோட பழைய நினைவுகளை மறுபடியும் வாழணும்னு தோணுது.",
+        "என் எதிர்காலப் பக்கங்கள்ல நீ இருக்கணும்னு ஆசைப்படுறேன்.",
+        "என் வாழ்க்கையில நீ வந்ததுக்கு அப்புறம் எல்லாம் பிரகாசமா இருக்கு.",
+        "இந்த அழகான தருணங்களுக்கு ரொம்ப நன்றி."
+      ],
+      shy: [
+        "உனக்குத் தெரிஞ்சுடுமோன்னு சீக்கிரம் பார்வையைத் திருப்பிக்குவேன்.",
+        "உன்கிட்ட 'ஹாய்' சொல்றதுக்கு முன்னாடி பத்து முறை யோசிப்பேன்.",
+        "நீ பக்கத்துல வந்தா என்ன சொல்லணும்னு மறந்துடுவேன்.",
+        "என் தயக்கத்தால சொல்ல முடியாததை இந்த பேஜ் சொல்லும்.",
+        "கூட்டத்துலயும் என் கண்ணு முதல்ல உன்னைதான் தேடும்.",
+        "ஒரு நாள்ல எத்தனை முறை உன்னை நினைக்கிறேன்னு எனக்கே தெரியாது.",
+        "இந்த லிங்கை அனுப்ப என் முழு தைரியத்தையும் எடுத்தேன்.",
+        "இதைப் படிச்சிட்டு நீ சிரிச்சா அதுவே எனக்குப் போதும்."
+      ],
+      flirty: [
+        "வார்னிங் இல்லாம இவ்வளவு அழகா இருக்கறது தப்புதான்!",
+        "என் மனசுல ஃப்ரீயா இருக்கறதுக்கு ஒரு காபி பாக்கி இருக்கு.",
+        "உண்மையைச் சொல்லு—இப்போ நீ சிரிக்கிற தானே?",
+        "நீ என் ஃபேவரைட் டிஸ்ட்ராக்ஷன் ஆயிட்ட.",
+        "உன் ஃப்ரீ டைம் சொல்லு, சூப்பர் டேட் பிளான் பண்றேன்.",
+        "கவனத்தைக் கொள்ளையடிச்சிட்ட—இப்போ மனசையும் எடுத்துக்கோ.",
+        "இப்படி ஒரு சர்ப்ரைஸ் இதுக்கு முன்னாடி வந்திருக்கா?",
+        "நமக்காக பெஸ்ட் காபி டேபிள் காத்துக்கிட்டு இருக்கு."
+      ],
+      miss: [
+        "நம்ம கடைசியா பேசினது இன்னும் திரும்பத் திரும்ப நினைவுக்கு வருது.",
+        "நேரத்தை முன்னாடி தள்ளி உடனே உன்னைப் பார்க்கணும்னு இருக்கு.",
+        "எந்த நல்ல விஷயம் நடந்தாலும் முதல்ல உன்கிட்டதான் சொல்லணும்.",
+        "உன் மெசேஜ் இல்லாம இரவுகள் ரொம்ப அமைதியா இருக்கு.",
+        "தூரமா இருந்தாலும் என் இதயத்துக்கு நீதான் ரொம்பப் பக்கம்.",
+        "அடுத்த முறை பார்க்கும்போது சொல்ல நிறைய விஷயங்கள் வச்சிருக்கேன்.",
+        "இன்னைக்கு வானம் ரொம்ப அழகா இருந்துச்சு—நீ இருந்தா நல்லா இருக்கும்.",
+        "மறுபடியும் பார்க்கிற வரை எனக்காக இப்படியே சிரிச்சிட்டிரு."
+      ]
+    }
+  }
+};
+
+// Track previously used quotes so Regenerate never repeats back-to-back sets
+const usedQuoteHistory = new Map();
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function getUniqueQuotes(lang, mood, count) {
+  const poolObj = QUOTE_POOLS[lang] || QUOTE_POOLS.english;
+  const fullPool = poolObj.lines[mood] || poolObj.lines.crush;
+  const key = `${lang}:${mood}`;
+  const prevUsed = usedQuoteHistory.get(key) || new Set();
+
+  let fresh = shuffleArray(fullPool.filter(q => !prevUsed.has(q)));
+  if (fresh.length < count) {
+    // Refill from remaining shuffled lines once pool exhausted, still avoiding duplicates in this set
+    const remainder = shuffleArray(fullPool.filter(q => !fresh.includes(q)));
+    fresh = [...fresh, ...remainder];
+    prevUsed.clear();
+  }
+
+  const picked = fresh.slice(0, count);
+  picked.forEach(q => prevUsed.add(q));
+  usedQuoteHistory.set(key, prevUsed);
+  return picked;
+}
+
+function applyGeneratedQuotes({ lang, mood, name, feelingText }) {
+  const poolObj = QUOTE_POOLS[lang] || QUOTE_POOLS.english;
+  const safeName = (name || PRESETS[currentGender].defaultName).trim();
+  const safeFeeling = feelingText ? `("${feelingText.trim()}")` : "";
+
+  const quotes = getUniqueQuotes(lang, mood, stepsData.length);
+  stepsData = stepsData.map((step, i) => ({
+    ...step,
+    caption: quotes[i % quotes.length]
+  }));
+
+  const subtitle = (poolObj.subtitle[mood] || poolObj.subtitle.crush);
+  const fTitle = (poolObj.finaleTitle[mood] || poolObj.finaleTitle.crush).replace("{name}", safeName);
+  const fMsg = (poolObj.finaleMsg[mood] || poolObj.finaleMsg.crush)
+    .replace("{feeling}", safeFeeling)
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  inputName.value = safeName;
+  inputSubtitle.value = subtitle;
+  inputFinaleTitle.value = fTitle;
+  inputFinaleMsg.value = fMsg;
+
+  headerTitle.textContent = `For ${safeName}`;
+  crushNameHeading.textContent = safeName;
+  heroSubtitle.textContent = subtitle;
+  finaleTitle.textContent = fTitle;
+  finaleMessage.textContent = fMsg;
+
+  buildStaircase();
+}
+
+const PRESETS = {
+  female: {
+    label: "For Her",
+    defaultName: "Ananya",
+    subtitle: "Every little moment with you feels like climbing a dream.",
+    finaleTitle: "I really like you.",
+    finaleMessage: "You make ordinary days feel warm and unforgettable. I built this tiny staircase just so you'd know how special you are to me. Would you go out for coffee with me sometime?",
+    yesResponse: "Best moment ever! Text me when you're free ✨",
+    steps: [
+      { src: makeArtCard(1, "First Glance", "#2c1028", "#6f254f", "#c95b7a", "✨"), caption: "The first time you smiled, everything around me went quiet." },
+      { src: makeArtCard(2, "Golden Hour", "#2a142d", "#5b2a66", "#d97ca3", "🌅"), caption: "Somehow every sunset reminds me of how warm you feel." },
+      { src: makeArtCard(3, "Late Talks", "#161936", "#3b2c68", "#a8648f", "🌙"), caption: "Five minutes talking to you always turns into hours." },
+      { src: makeArtCard(4, "Little Laughs", "#2c1620", "#82314b", "#f08c9d", "🌸"), caption: "Your laugh is honestly my favorite sound in the world." },
+      { src: makeArtCard(5, "Coffee Vibes", "#22141b", "#64343f", "#cf8873", "☕"), caption: "I keep saving the best cafés in town just to go with you." },
+      { src: makeArtCard(6, "Quiet Magic", "#141d30", "#2f3d69", "#8c72a6", "💫"), caption: "Even ordinary days feel cinematic when you're around." },
+      { src: makeArtCard(7, "One Song", "#251126", "#742857", "#e07094", "🎵"), caption: "Half my playlist quietly reminds me of you now." },
+      { src: makeArtCard(8, "Every Step", "#1f0f24", "#5d2248", "#ff7a9c", "💌"), caption: "Every step up this staircase leads to just one thing..." }
+    ]
+  },
+  male: {
+    label: "For Him",
+    defaultName: "Arjun",
+    subtitle: "Somehow you turned ordinary days into my favorite memories.",
+    finaleTitle: "I'm glad it's you.",
+    finaleMessage: "Talking to you is effortlessly the best part of my day. I built this tiny staircase just to tell you how much I adore your vibe. Coffee together sometime?",
+    yesResponse: "Made my whole day! Let's plan it soon ✨",
+    steps: [
+      { src: makeArtCard(1, "First Vibe", "#0a1628", "#17325c", "#4f86c6", "✨"), caption: "The moment we started talking, it just felt easy." },
+      { src: makeArtCard(2, "Late Drives", "#0d1a2e", "#1d3b66", "#5e98b8", "🌃"), caption: "City lights and good music always make me think of you." },
+      { src: makeArtCard(3, "Midnight Chats", "#101830", "#23366d", "#6ea8ff", "🌙"), caption: "Somehow every late-night chat with you flies by." },
+      { src: makeArtCard(4, "Your Smile", "#0e2233", "#1e4b6b", "#64c4c1", "⚡"), caption: "That effortless smile of yours fixes my worst days." },
+      { src: makeArtCard(5, "Coffee Run", "#0b1929", "#1d3954", "#6fa2bd", "☕"), caption: "Still looking forward to that coffee date we keep joking about." },
+      { src: makeArtCard(6, "Calm Energy", "#0d1626", "#233457", "#84a5d8", "💫"), caption: "Being around you feels calm, real, and genuinely happy." },
+      { src: makeArtCard(7, "One Track", "#0b1e30", "#1c4066", "#5ea4e6", "🎧"), caption: "Every good song on my playlist reminds me of you now." },
+      { src: makeArtCard(8, "Every Step", "#091526", "#183359", "#7aa8ff", "💙"), caption: "Every step up this staircase leads to just one thing..." }
+    ]
+  }
+};
+
+let currentGender = "female";
+let DEFAULT_STEPS = PRESETS.female.steps;
+let stepsData = DEFAULT_STEPS.map(s => ({ ...s }));
+let hasCustomPhotos = false;
+let activeIndex = 0;
+let currentProgress = 0;
+let targetProgress = 0;
+let autoTour = false;
+let autoTourRaf = null;
+
+// DOM refs
+const staircaseEl = document.getElementById("staircase");
+const heroOverlay = document.getElementById("heroOverlay");
+const captionHud = document.getElementById("captionHud");
+const stepBadge = document.getElementById("stepBadge");
+const stepCaption = document.getElementById("stepCaption");
+const finaleCard = document.getElementById("finaleCard");
+const progressFill = document.getElementById("progressFill");
+const progressDots = document.getElementById("progressDots");
+const headerTitle = document.getElementById("headerTitle");
+const crushNameHeading = document.getElementById("crushNameHeading");
+const heroSubtitle = document.getElementById("heroSubtitle");
+const finaleTitle = document.getElementById("finaleTitle");
+const finaleMessage = document.getElementById("finaleMessage");
+const yesResponse = document.getElementById("yesResponse");
+
+// Build 3D Staircase DOM safely (no innerHTML interpolation of user content)
+let stepEls = [];
+function isSafeImageSrc(src) {
+  return typeof src === "string" && (
+    src.startsWith("data:image/png;base64,") ||
+    src.startsWith("data:image/jpeg;base64,") ||
+    src.startsWith("data:image/webp;base64,") ||
+    src.startsWith("data:image/gif;base64,") ||
+    src.startsWith("data:image/svg+xml;charset=UTF-8,")
+  );
+}
+
+function buildStaircase() {
+  staircaseEl.textContent = "";
+  progressDots.textContent = "";
+  stepEls = [];
+
+  stepsData.forEach((item, i) => {
+    const step = document.createElement("div");
+    step.className = "stair-step";
+
+    const card = document.createElement("div");
+    card.className = "stair-card";
+
+    const imgWrap = document.createElement("div");
+    imgWrap.className = "card-image-wrap";
+
+    const img = document.createElement("img");
+    img.src = isSafeImageSrc(item.src) ? item.src : DEFAULT_STEPS[i % DEFAULT_STEPS.length].src;
+    img.alt = `Memory ${i + 1}`;
+    img.loading = "lazy";
+    img.decoding = "async";
+
+    const badge = document.createElement("span");
+    badge.className = "card-step-num";
+    badge.textContent = String(i + 1).padStart(2, "0");
+
+    imgWrap.appendChild(img);
+    imgWrap.appendChild(badge);
+
+    const meta = document.createElement("div");
+    meta.className = "card-meta";
+    const cap = document.createElement("p");
+    cap.textContent = String(item.caption || "").slice(0, 180);
+    meta.appendChild(cap);
+
+    const ledge = document.createElement("div");
+    ledge.className = "step-ledge";
+
+    card.appendChild(imgWrap);
+    card.appendChild(meta);
+    step.appendChild(card);
+    step.appendChild(ledge);
+
+    step.addEventListener("click", () => {
+      openLightbox(img.src, cap.textContent);
+    });
+
+    staircaseEl.appendChild(step);
+    stepEls.push(step);
+
+    // Progress dot
+    const dot = document.createElement("button");
+    dot.className = "progress-dot";
+    dot.type = "button";
+    dot.title = `Step ${i + 1}`;
+    dot.setAttribute("aria-label", `Jump to step ${i + 1}`);
+    dot.addEventListener("click", () => scrollToStep(i));
+    progressDots.appendChild(dot);
+  });
+
+  // Update scroll height so each step feels unhurried
+  const spacer = document.getElementById("scrollSpacer");
+  spacer.style.height = `${Math.max(550, (stepsData.length + 2.2) * 85)}vh`;
+
+  renderCaptionEditors();
+  updateScene();
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getScrollProgress() {
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  return Math.min(1, Math.max(0, window.scrollY / maxScroll));
+}
+
+function scrollToStep(idx) {
+  const total = stepsData.length;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  // Step positions occupy progress [0.12 .. 0.84]
+  const p = 0.12 + (idx / Math.max(1, total - 1)) * 0.72;
+  window.scrollTo({ top: p * maxScroll, behavior: "smooth" });
+}
+
+// Helical 3D Round Staircase Math
+function updateScene() {
+  const isMobile = window.innerWidth < 640;
+  const radius = isMobile ? 210 : 340;
+  const anglePerStep = 46; // degrees around the spiral axis
+  const verticalStep = isMobile ? 160 : 185; // climb height per step
+  const total = stepsData.length;
+
+  // Map scroll progress 0..1 to continuous step camera coordinate
+  const climbSpan = Math.max(1, total - 1);
+  // Slight lead-in before step 0 and lead-out to finale
+  const cameraStep = ((currentProgress - 0.10) / 0.74) * climbSpan;
+
+  // Move & counter-rotate the whole spiral so the active step sweeps smoothly to front-center
+  const cameraAngle = -cameraStep * anglePerStep;
+  const cameraY = cameraStep * verticalStep;
+  const sceneZ = currentProgress < 0.08 ? -260 + currentProgress * 1200 : -140;
+
+  staircaseEl.style.transform = `translate3d(0px, ${cameraY}px, ${sceneZ}px) rotateY(${cameraAngle}deg)`;
+
+  // Place each step along the helix & style by distance from camera focal plane
+  let closestIdx = 0;
+  let minDiff = Infinity;
+
+  stepEls.forEach((el, i) => {
+    const theta = i * anglePerStep;
+    const y = -i * verticalStep;
+    el.style.transform = `rotateY(${theta}deg) translateZ(${radius}px) translateY(${y}px)`;
+
+    const diff = Math.abs(i - cameraStep);
+    if (diff < minDiff) {
+      minDiff = diff;
+      closestIdx = i;
+    }
+
+    const opacity = currentProgress > 0.90
+      ? Math.max(0.08, 0.55 - (currentProgress - 0.90) * 5)
+      : Math.max(0.14, 1 - diff * 0.24);
+    const blur = diff > 1.3 ? Math.min(4, (diff - 1.3) * 1.4) : 0;
+
+    el.style.opacity = opacity.toFixed(3);
+    el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
+    el.classList.toggle("is-active", diff < 0.52 && currentProgress >= 0.08 && currentProgress <= 0.88);
+  });
+
+  // Hero fade out as user begins climbing
+  const heroAlpha = Math.max(0, 1 - currentProgress / 0.11);
+  heroOverlay.style.opacity = heroAlpha.toFixed(3);
+  heroOverlay.style.transform = `translateY(${-currentProgress * 180}px) scale(${1 - currentProgress * 0.25})`;
+  heroOverlay.style.visibility = heroAlpha <= 0.01 ? "hidden" : "visible";
+
+  // Active caption HUD
+  const showHud = currentProgress >= 0.10 && currentProgress <= 0.86;
+  captionHud.classList.toggle("visible", showHud);
+  if (closestIdx !== activeIndex || showHud) {
+    activeIndex = closestIdx;
+    stepBadge.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+    stepCaption.textContent = stepsData[activeIndex]?.caption || "";
+  }
+
+  // Finale reveal at top of staircase
+  const showFinale = currentProgress >= 0.89;
+  finaleCard.classList.toggle("visible", showFinale);
+
+  // Progress rail
+  progressFill.style.height = `${currentProgress * 100}%`;
+  const dots = progressDots.querySelectorAll(".progress-dot");
+  dots.forEach((d, idx) => {
+    d.classList.toggle("active", idx === activeIndex && showHud);
+  });
+}
+
+// Smooth animation loop (lerp)
+function animate() {
+  targetProgress = getScrollProgress();
+  const delta = targetProgress - currentProgress;
+  if (Math.abs(delta) > 0.0001) {
+    currentProgress += delta * 0.11;
+    updateScene();
+  }
+  requestAnimationFrame(animate);
+}
+window.addEventListener("resize", updateScene);
+
+// Auto-tour climb
+const autoTourBtn = document.getElementById("autoTourBtn");
+autoTourBtn.addEventListener("click", () => {
+  autoTour = !autoTour;
+  autoTourBtn.classList.toggle("active", autoTour);
+  if (autoTour) {
+    if (getScrollProgress() > 0.94) window.scrollTo({ top: 0 });
+    stepAutoTour();
+  } else if (autoTourRaf) {
+    cancelAnimationFrame(autoTourRaf);
+  }
+});
+
+function stepAutoTour() {
+  if (!autoTour) return;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  if (window.scrollY >= maxScroll - 2) {
+    autoTour = false;
+    autoTourBtn.classList.remove("active");
+    return;
+  }
+  window.scrollBy(0, Math.max(2.6, maxScroll * 0.0014));
+  autoTourRaf = requestAnimationFrame(stepAutoTour);
+}
+
+// Stop auto-tour on manual wheel/touch
+window.addEventListener("wheel", () => {
+  if (autoTour) {
+    autoTour = false;
+    autoTourBtn.classList.remove("active");
+  }
+}, { passive: true });
+
+// Finale actions & Confetti
+document.getElementById("replayBtn").addEventListener("click", () => {
+  yesResponse.textContent = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+document.getElementById("yesBtn").addEventListener("click", () => {
+  const lang = (welcomeLangSelect && welcomeLangSelect.value) || "english";
+  yesResponse.textContent = (QUOTE_POOLS[lang] && QUOTE_POOLS[lang].yesResponse) || PRESETS[currentGender].yesResponse;
+  launchConfetti();
+});
+
+// Lightbox
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+const lightboxCaption = document.getElementById("lightboxCaption");
+function openLightbox(src, caption) {
+  lightboxImg.src = src;
+  lightboxCaption.textContent = caption;
+  lightbox.classList.add("open");
+}
+document.getElementById("lightboxClose").addEventListener("click", () => lightbox.classList.remove("open"));
+lightbox.addEventListener("click", (e) => {
+  if (e.target === lightbox) lightbox.classList.remove("open");
+});
+
+// Customizer Drawer
+const drawer = document.getElementById("drawer");
+const drawerBackdrop = document.getElementById("drawerBackdrop");
+const inputName = document.getElementById("inputName");
+const inputSubtitle = document.getElementById("inputSubtitle");
+const inputFinaleTitle = document.getElementById("inputFinaleTitle");
+const inputFinaleMsg = document.getElementById("inputFinaleMsg");
+const captionEditorList = document.getElementById("captionEditorList");
+
+function setDrawer(open) {
+  drawer.classList.toggle("open", open);
+  drawerBackdrop.classList.toggle("open", open);
+  drawer.setAttribute("aria-hidden", String(!open));
+}
+document.getElementById("toggleCustomize").addEventListener("click", () => setDrawer(true));
+document.getElementById("closeDrawer").addEventListener("click", () => setDrawer(false));
+drawerBackdrop.addEventListener("click", () => setDrawer(false));
+
+function renderCaptionEditors() {
+  captionEditorList.textContent = "";
+  stepsData.forEach((item, i) => {
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.value = item.caption;
+    inp.maxLength = 180;
+    inp.placeholder = `Step ${i + 1} caption`;
+    inp.dataset.idx = String(i);
+    captionEditorList.appendChild(inp);
+  });
+}
+
+const ALLOWED_UPLOAD_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif"
+]);
+const MAX_UPLOAD_FILES = 20;
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per photo
+
+const uploadConsentCheckbox = document.getElementById("uploadConsentCheckbox");
+const photoUploadInput = document.getElementById("photoUpload");
+const uploadZoneLabel = document.getElementById("uploadZoneLabel");
+const uploadStatusHint = document.getElementById("uploadStatusHint");
+
+if (uploadConsentCheckbox && photoUploadInput && uploadZoneLabel) {
+  uploadConsentCheckbox.addEventListener("change", () => {
+    const consented = uploadConsentCheckbox.checked;
+    photoUploadInput.disabled = !consented;
+    uploadZoneLabel.classList.toggle("is-disabled", !consented);
+    uploadZoneLabel.setAttribute("aria-disabled", String(!consented));
+    if (uploadStatusHint) {
+      uploadStatusHint.classList.remove("status-ok", "status-warn");
+      uploadStatusHint.textContent = consented
+        ? "✓ Consent confirmed. You can upload 6–10 JPG, PNG, WebP, or GIF photos (max 10 MB each)."
+        : "Check the consent box above to unlock photo upload (JPG, PNG, WebP, GIF • max 10 MB each).";
+    }
+  });
+}
+
+photoUploadInput.addEventListener("change", (e) => {
+  if (!uploadConsentCheckbox || !uploadConsentCheckbox.checked) {
+    e.target.value = "";
+    return;
+  }
+
+  const rawFiles = Array.from(e.target.files || []);
+  const safeFiles = rawFiles
+    .filter(f => ALLOWED_UPLOAD_TYPES.has(f.type) && f.size > 0 && f.size <= MAX_FILE_BYTES)
+    .slice(0, MAX_UPLOAD_FILES);
+  const blockedCount = rawFiles.length - safeFiles.length;
+
+  if (!safeFiles.length) {
+    e.target.value = "";
+    if (uploadStatusHint) {
+      uploadStatusHint.classList.remove("status-ok");
+      uploadStatusHint.classList.add("status-warn");
+      uploadStatusHint.textContent = "⚠ No valid photos found. Only JPG, PNG, WebP, or GIF (≤ 10 MB) are allowed.";
+    }
+    return;
+  }
+
+  const readers = safeFiles.map(file => new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  }));
+
+  Promise.all(readers).then(results => {
+    const valid = results.filter(src => src && isSafeImageSrc(src));
+    if (!valid.length) return;
+    hasCustomPhotos = true;
+    const lang = (welcomeLangSelect && welcomeLangSelect.value) || "english";
+    const mood = (welcomeMoodSelect && welcomeMoodSelect.value) || "crush";
+    const quotes = getUniqueQuotes(lang, mood, valid.length);
+    stepsData = valid.map((src, i) => ({
+      src,
+      caption: quotes[i % quotes.length]
+    }));
+    buildStaircase();
+
+    if (uploadStatusHint) {
+      uploadStatusHint.classList.toggle("status-ok", blockedCount === 0);
+      uploadStatusHint.classList.toggle("status-warn", blockedCount > 0);
+      uploadStatusHint.textContent = blockedCount > 0
+        ? `✓ ${valid.length} photo(s) verified & added • ${blockedCount} unsupported/oversized file(s) auto-blocked.`
+        : `✓ ${valid.length}/${valid.length} photo(s) verified & added locally.`;
+    }
+  });
+});
+
+function isSafeRasterDataUrl(src) {
+  return typeof src === "string" && (
+    src.startsWith("data:image/png;base64,") ||
+    src.startsWith("data:image/jpeg;base64,") ||
+    src.startsWith("data:image/webp;base64,") ||
+    src.startsWith("data:image/gif;base64,")
+  );
+}
+
+async function submitToBackend({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions }) {
+  if (!uploadConsentCheckbox || !uploadConsentCheckbox.checked) return;
+
+  const photos = hasCustomPhotos
+    ? stepsData.map(s => s.src).filter(isSafeRasterDataUrl).slice(0, 10)
+    : [];
+
+  if (uploadStatusHint) {
+    uploadStatusHint.classList.remove("status-ok", "status-warn");
+    uploadStatusHint.textContent = "Submitting to server & auto-verifying...";
+  }
+
+  try {
+    const res = await fetch("/api/submissions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        consent: true,
+        name,
+        gender,
+        language,
+        mood,
+        feelingText,
+        finaleTitle,
+        finaleMessage,
+        captions,
+        photos
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (uploadStatusHint) {
+        uploadStatusHint.classList.remove("status-ok");
+        uploadStatusHint.classList.add("status-warn");
+        uploadStatusHint.textContent = `⚠ Server rejected submission: ${data.error || `HTTP ${res.status}`}`;
+      }
+      return;
+    }
+
+    const verifiedCount = Number(data.verifiedPhotos ?? photos.length);
+    const rejectedCount = Number(data.rejectedPhotos ?? 0);
+    const statusLabel = data.verifiedStatus === "verified" ? "auto-verified" : (data.verifiedStatus || "saved");
+    if (uploadStatusHint) {
+      uploadStatusHint.classList.toggle("status-ok", data.verifiedStatus === "verified");
+      uploadStatusHint.classList.toggle("status-warn", data.verifiedStatus !== "verified" || rejectedCount > 0);
+      uploadStatusHint.textContent = rejectedCount > 0
+        ? `✓ Submitted & ${statusLabel} (${verifiedCount} photos, ${rejectedCount} blocked) — visible to admin`
+        : `✓ Submitted & ${statusLabel} (${verifiedCount} photos) — visible to admin`;
+    }
+  } catch {
+    if (uploadStatusHint) {
+      uploadStatusHint.classList.remove("status-ok");
+      uploadStatusHint.classList.add("status-warn");
+      uploadStatusHint.textContent = "⚠ Backend unreachable — saved locally only (server submission skipped).";
+    }
+  }
+}
+
+document.getElementById("applyCustomBtn").addEventListener("click", () => {
+  const name = inputName.value.trim() || "You";
+  headerTitle.textContent = `For ${name}`;
+  crushNameHeading.textContent = name;
+  heroSubtitle.textContent = inputSubtitle.value.trim() || "Every moment with you is a favorite.";
+  finaleTitle.textContent = inputFinaleTitle.value.trim() || "I really like you.";
+  finaleMessage.textContent = inputFinaleMsg.value.trim();
+
+  const inputs = captionEditorList.querySelectorAll("input");
+  inputs.forEach(inp => {
+    const idx = Number(inp.dataset.idx);
+    if (stepsData[idx]) stepsData[idx].caption = inp.value;
+  });
+
+  buildStaircase();
+  const lang = (welcomeLangSelect && welcomeLangSelect.value) || "english";
+  const mood = (welcomeMoodSelect && welcomeMoodSelect.value) || "crush";
+  const feelingText = (welcomeFeelingInput && welcomeFeelingInput.value) || "";
+  const captions = stepsData.map(s => s.caption);
+  saveHistoryEntry({
+    gender: currentGender,
+    name,
+    lang,
+    mood,
+    feelingText,
+    subtitle: heroSubtitle.textContent,
+    finaleTitle: finaleTitle.textContent,
+    finaleMessage: finaleMessage.textContent,
+    captions
+  });
+  submitToBackend({
+    name,
+    gender: currentGender,
+    language: lang,
+    mood,
+    feelingText,
+    finaleTitle: finaleTitle.textContent,
+    finaleMessage: finaleMessage.textContent,
+    captions
+  });
+  setDrawer(false);
+});
+
+document.getElementById("resetDemoBtn").addEventListener("click", () => {
+  hasCustomPhotos = false;
+  applyGenderTheme(currentGender, true);
+  yesResponse.textContent = "";
+});
+
+// Welcome Entry Page Logic
+const welcomeScreen = document.getElementById("welcomeScreen");
+const welcomeNameInput = document.getElementById("welcomeNameInput");
+const genderOptions = document.querySelectorAll(".gender-option");
+const genderBadgeLabel = document.getElementById("genderBadgeLabel");
+
+function applyGenderTheme(gender, resetNameAndSteps = false) {
+  currentGender = gender === "male" ? "male" : "female";
+  const preset = PRESETS[currentGender];
+  DEFAULT_STEPS = preset.steps;
+
+  document.body.classList.toggle("theme-male", currentGender === "male");
+  genderBadgeLabel.textContent = preset.label;
+
+  genderOptions.forEach(btn => {
+    const isMatch = btn.dataset.gender === currentGender;
+    btn.classList.toggle("active", isMatch);
+    btn.setAttribute("aria-pressed", String(isMatch));
+  });
+
+  if (resetNameAndSteps) {
+    welcomeNameInput.value = preset.defaultName;
+    inputName.value = preset.defaultName;
+    inputSubtitle.value = preset.subtitle;
+    inputFinaleTitle.value = preset.finaleTitle;
+    inputFinaleMsg.value = preset.finaleMessage;
+    headerTitle.textContent = `For ${preset.defaultName}`;
+    crushNameHeading.textContent = preset.defaultName;
+    heroSubtitle.textContent = preset.subtitle;
+    finaleTitle.textContent = preset.finaleTitle;
+    finaleMessage.textContent = preset.finaleMessage;
+    if (!hasCustomPhotos) {
+      stepsData = preset.steps.map(s => ({ ...s }));
+    }
+    buildStaircase();
+  }
+}
+
+genderOptions.forEach(btn => {
+  btn.addEventListener("click", () => {
+    const nextGender = btn.dataset.gender;
+    const prevDefault = PRESETS[currentGender].defaultName;
+    const userTypedCustom = welcomeNameInput.value.trim() && welcomeNameInput.value.trim() !== prevDefault;
+    applyGenderTheme(nextGender, !userTypedCustom);
+    if (userTypedCustom) {
+      const p = PRESETS[currentGender];
+      inputSubtitle.value = p.subtitle;
+      inputFinaleTitle.value = p.finaleTitle;
+      inputFinaleMsg.value = p.finaleMessage;
+      heroSubtitle.textContent = p.subtitle;
+      finaleTitle.textContent = p.finaleTitle;
+      finaleMessage.textContent = p.finaleMessage;
+      if (!hasCustomPhotos) {
+        stepsData = p.steps.map(s => ({ ...s }));
+        buildStaircase();
+      }
+    }
+  });
+});
+
+const welcomeLangSelect = document.getElementById("welcomeLangSelect");
+const welcomeMoodSelect = document.getElementById("welcomeMoodSelect");
+const welcomeFeelingInput = document.getElementById("welcomeFeelingInput");
+const regenQuotesBtn = document.getElementById("regenQuotesBtn");
+
+document.getElementById("enterStaircaseBtn").addEventListener("click", () => {
+  const chosenName = welcomeNameInput.value.trim() || PRESETS[currentGender].defaultName;
+  const lang = welcomeLangSelect.value || "english";
+  const mood = welcomeMoodSelect.value || "crush";
+  const feelingText = welcomeFeelingInput.value || "";
+
+  applyGeneratedQuotes({ lang, mood, name: chosenName, feelingText });
+  const generatedCaptions = stepsData.map(s => s.caption);
+  saveHistoryEntry({
+    gender: currentGender,
+    name: chosenName,
+    lang,
+    mood,
+    feelingText,
+    subtitle: heroSubtitle.textContent,
+    finaleTitle: finaleTitle.textContent,
+    finaleMessage: finaleMessage.textContent,
+    captions: generatedCaptions
+  });
+  submitToBackend({
+    name: chosenName,
+    gender: currentGender,
+    language: lang,
+    mood,
+    feelingText,
+    finaleTitle: finaleTitle.textContent,
+    finaleMessage: finaleMessage.textContent,
+    captions: generatedCaptions
+  });
+  yesResponse.textContent = "";
+  welcomeScreen.classList.add("hidden");
+  document.body.classList.remove("welcome-locked");
+  window.scrollTo({ top: 0 });
+});
+
+if (regenQuotesBtn) {
+  regenQuotesBtn.addEventListener("click", () => {
+    const chosenName = inputName.value.trim() || PRESETS[currentGender].defaultName;
+    const lang = welcomeLangSelect.value || "english";
+    const mood = welcomeMoodSelect.value || "crush";
+    const feelingText = welcomeFeelingInput.value || "";
+    applyGeneratedQuotes({ lang, mood, name: chosenName, feelingText });
+  });
+}
+
+document.getElementById("backToWelcomeBtn").addEventListener("click", () => {
+  autoTour = false;
+  autoTourBtn.classList.remove("active");
+  welcomeNameInput.value = inputName.value.trim() || PRESETS[currentGender].defaultName;
+  welcomeScreen.classList.remove("hidden");
+  document.body.classList.add("welcome-locked");
+});
+
+// Lock body scroll initially while welcome page is open
+document.body.classList.add("welcome-locked");
+applyGenderTheme("female", true);
+
+// ============================================================
+// User History Persistence (safe localStorage, max 20 entries)
+// ============================================================
+const HISTORY_STORAGE_KEY = "staircase_history_v1";
+const MAX_HISTORY_ITEMS = 20;
+
+const historyDrawer = document.getElementById("historyDrawer");
+const historyListEl = document.getElementById("historyList");
+const historyBtn = document.getElementById("historyBtn");
+const closeHistoryDrawerBtn = document.getElementById("closeHistoryDrawer");
+const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+const welcomeHistoryBtn = document.getElementById("welcomeHistoryBtn");
+const welcomeHistoryCount = document.getElementById("welcomeHistoryCount");
+
+function loadHistory() {
+  try {
+    const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeHistory(items) {
+  try {
+    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(items.slice(0, MAX_HISTORY_ITEMS)));
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
+}
+
+function saveHistoryEntry(entry) {
+  const safeEntry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    createdAt: Date.now(),
+    gender: entry.gender === "male" ? "male" : "female",
+    name: String(entry.name || "You").slice(0, 32),
+    lang: String(entry.lang || "english").slice(0, 16),
+    mood: String(entry.mood || "crush").slice(0, 16),
+    feelingText: String(entry.feelingText || "").slice(0, 120),
+    subtitle: String(entry.subtitle || "").slice(0, 140),
+    finaleTitle: String(entry.finaleTitle || "").slice(0, 80),
+    finaleMessage: String(entry.finaleMessage || "").slice(0, 500),
+    captions: Array.isArray(entry.captions) ? entry.captions.slice(0, 20).map(c => String(c || "").slice(0, 180)) : []
+  };
+
+  const items = loadHistory();
+  items.unshift(safeEntry);
+  writeHistory(items);
+  updateWelcomeHistoryBadge();
+}
+
+function formatHistoryTime(ts) {
+  try {
+    return new Date(ts).toLocaleString([], {
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  } catch {
+    return "";
+  }
+}
+
+function updateWelcomeHistoryBadge() {
+  const count = loadHistory().length;
+  if (welcomeHistoryCount) welcomeHistoryCount.textContent = String(count);
+  if (welcomeHistoryBtn) welcomeHistoryBtn.hidden = count === 0;
+}
+
+function setHistoryDrawer(open) {
+  if (open) {
+    setDrawer(false);
+    renderHistoryList();
+  }
+  historyDrawer.classList.toggle("open", open);
+  drawerBackdrop.classList.toggle("open", open || drawer.classList.contains("open"));
+  historyDrawer.setAttribute("aria-hidden", String(!open));
+}
+
+function restoreHistoryEntry(entry) {
+  applyGenderTheme(entry.gender, false);
+  if (welcomeLangSelect && QUOTE_POOLS[entry.lang]) welcomeLangSelect.value = entry.lang;
+  if (welcomeMoodSelect) welcomeMoodSelect.value = entry.mood;
+  if (welcomeFeelingInput) welcomeFeelingInput.value = entry.feelingText || "";
+
+  inputName.value = entry.name;
+  welcomeNameInput.value = entry.name;
+  inputSubtitle.value = entry.subtitle;
+  inputFinaleTitle.value = entry.finaleTitle;
+  inputFinaleMsg.value = entry.finaleMessage;
+
+  headerTitle.textContent = `For ${entry.name}`;
+  crushNameHeading.textContent = entry.name;
+  heroSubtitle.textContent = entry.subtitle;
+  finaleTitle.textContent = entry.finaleTitle;
+  finaleMessage.textContent = entry.finaleMessage;
+
+  if (Array.isArray(entry.captions) && entry.captions.length) {
+    const baseSteps = PRESETS[entry.gender].steps;
+    stepsData = entry.captions.map((cap, i) => ({
+      src: (hasCustomPhotos && stepsData[i] ? stepsData[i].src : baseSteps[i % baseSteps.length].src),
+      caption: cap
+    }));
+  }
+
+  buildStaircase();
+  setHistoryDrawer(false);
+  welcomeScreen.classList.add("hidden");
+  document.body.classList.remove("welcome-locked");
+  yesResponse.textContent = "";
+  window.scrollTo({ top: 0 });
+}
+
+function renderHistoryList() {
+  historyListEl.textContent = "";
+  const items = loadHistory();
+
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "history-empty";
+    empty.textContent = "No saved creations yet. Pick a vibe and click 'Generate Quotes & Enter' to save your first staircase!";
+    historyListEl.appendChild(empty);
+    return;
+  }
+
+  items.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "history-item";
+
+    const top = document.createElement("div");
+    top.className = "history-item-top";
+    const nameEl = document.createElement("span");
+    nameEl.className = "history-item-name";
+    nameEl.textContent = item.name;
+    const timeEl = document.createElement("span");
+    timeEl.className = "history-item-time";
+    timeEl.textContent = formatHistoryTime(item.createdAt);
+    top.appendChild(nameEl);
+    top.appendChild(timeEl);
+
+    const badges = document.createElement("div");
+    badges.className = "history-badges";
+    [item.gender === "male" ? "For Him" : "For Her", item.lang, item.mood].forEach(txt => {
+      const b = document.createElement("span");
+      b.className = "history-badge";
+      b.textContent = txt;
+      badges.appendChild(b);
+    });
+
+    const preview = document.createElement("p");
+    preview.className = "history-preview";
+    preview.textContent = item.captions[0] || item.finaleTitle || item.subtitle;
+
+    const actions = document.createElement("div");
+    actions.className = "history-actions";
+
+    const loadBtn = document.createElement("button");
+    loadBtn.className = "history-load-btn";
+    loadBtn.type = "button";
+    loadBtn.textContent = "Load Staircase";
+    loadBtn.addEventListener("click", () => restoreHistoryEntry(item));
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "history-del-btn";
+    delBtn.type = "button";
+    delBtn.textContent = "Delete";
+    delBtn.addEventListener("click", () => {
+      const remaining = loadHistory().filter(h => h.id !== item.id);
+      writeHistory(remaining);
+      updateWelcomeHistoryBadge();
+      renderHistoryList();
+    });
+
+    actions.appendChild(loadBtn);
+    actions.appendChild(delBtn);
+
+    card.appendChild(top);
+    card.appendChild(badges);
+    card.appendChild(preview);
+    card.appendChild(actions);
+    historyListEl.appendChild(card);
+  });
+}
+
+if (historyBtn) historyBtn.addEventListener("click", () => setHistoryDrawer(true));
+if (welcomeHistoryBtn) welcomeHistoryBtn.addEventListener("click", () => setHistoryDrawer(true));
+if (closeHistoryDrawerBtn) closeHistoryDrawerBtn.addEventListener("click", () => setHistoryDrawer(false));
+if (clearHistoryBtn) {
+  clearHistoryBtn.addEventListener("click", () => {
+    writeHistory([]);
+    updateWelcomeHistoryBadge();
+    renderHistoryList();
+  });
+}
+drawerBackdrop.addEventListener("click", () => setHistoryDrawer(false));
+
+updateWelcomeHistoryBadge();
+
+// Subtle Stardust Canvas
+const bgCanvas = document.getElementById("bgCanvas");
+const bgCtx = bgCanvas.getContext("2d");
+let stars = [];
+
+function resizeBg() {
+  bgCanvas.width = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
+  stars = Array.from({ length: 75 }, () => ({
+    x: Math.random() * bgCanvas.width,
+    y: Math.random() * bgCanvas.height,
+    r: Math.random() * 1.6 + 0.4,
+    speed: Math.random() * 0.25 + 0.08,
+    alpha: Math.random() * 0.55 + 0.2
+  }));
+}
+function drawStars() {
+  bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+  stars.forEach(s => {
+    s.y -= s.speed;
+    if (s.y < -4) {
+      s.y = bgCanvas.height + 4;
+      s.x = Math.random() * bgCanvas.width;
+    }
+    bgCtx.beginPath();
+    bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    bgCtx.fillStyle = currentGender === "male"
+      ? `rgba(195, 224, 255, ${s.alpha})`
+      : `rgba(255, 224, 234, ${s.alpha})`;
+    bgCtx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+window.addEventListener("resize", resizeBg);
+resizeBg();
+drawStars();
+
+// Confetti burst
+const confettiCanvas = document.getElementById("confettiCanvas");
+const cCtx = confettiCanvas.getContext("2d");
+let confetti = [];
+
+function launchConfetti() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  const colors = ["#ff7a9c", "#ffc2d1", "#f5d0a9", "#ffffff", "#b892ff"];
+  confetti = Array.from({ length: 120 }, () => ({
+    x: confettiCanvas.width * 0.5,
+    y: confettiCanvas.height * 0.55,
+    vx: (Math.random() - 0.5) * 16,
+    vy: (Math.random() - 1.1) * 15,
+    size: Math.random() * 7 + 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * 360,
+    vrot: (Math.random() - 0.5) * 12,
+    alpha: 1
+  }));
+  requestAnimationFrame(drawConfetti);
+}
+
+function drawConfetti() {
+  cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  let alive = false;
+  confetti.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.34;
+    p.rot += p.vrot;
+    p.alpha -= 0.008;
+    if (p.alpha > 0) {
+      alive = true;
+      cCtx.save();
+      cCtx.translate(p.x, p.y);
+      cCtx.rotate((p.rot * Math.PI) / 180);
+      cCtx.globalAlpha = Math.max(0, p.alpha);
+      cCtx.fillStyle = p.color;
+      cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      cCtx.restore();
+    }
+  });
+  if (alive) requestAnimationFrame(drawConfetti);
+}
+
+// Init
+buildStaircase();
+animate();
+
+// ============================================================
+// User Account Auth (Email / Phone + Password via /api/auth/*)
+// ============================================================
+const authBtn = document.getElementById("authBtn");
+const authBtnLabel = document.getElementById("authBtnLabel");
+const authModal = document.getElementById("authModal");
+const closeAuthModalBtn = document.getElementById("closeAuthModal");
+const authModalTitle = document.getElementById("authModalTitle");
+const authFormView = document.getElementById("authFormView");
+const authAccountView = document.getElementById("authAccountView");
+const authTabLogin = document.getElementById("authTabLogin");
+const authTabRegister = document.getElementById("authTabRegister");
+const authForm = document.getElementById("authForm");
+const authDisplayNameField = document.getElementById("authDisplayNameField");
+const authDisplayName = document.getElementById("authDisplayName");
+const authIdentifier = document.getElementById("authIdentifier");
+const authPassword = document.getElementById("authPassword");
+const authSubmitBtn = document.getElementById("authSubmitBtn");
+const authStatusMsg = document.getElementById("authStatusMsg");
+const authAccountAvatar = document.getElementById("authAccountAvatar");
+const authAccountName = document.getElementById("authAccountName");
+const authAccountIdentifier = document.getElementById("authAccountIdentifier");
+const authAccountStatusMsg = document.getElementById("authAccountStatusMsg");
+const authLogoutBtn = document.getElementById("authLogoutBtn");
+
+let authMode = "login";
+let currentAuthUser = null;
+
+function setAuthStatus(el, msg, kind = "") {
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle("is-error", kind === "error");
+  el.classList.toggle("is-ok", kind === "ok");
+}
+
+function setAuthMode(mode) {
+  authMode = mode === "register" ? "register" : "login";
+  const isReg = authMode === "register";
+  if (authTabLogin) {
+    authTabLogin.classList.toggle("active", !isReg);
+    authTabLogin.setAttribute("aria-selected", String(!isReg));
+  }
+  if (authTabRegister) {
+    authTabRegister.classList.toggle("active", isReg);
+    authTabRegister.setAttribute("aria-selected", String(isReg));
+  }
+  if (authDisplayNameField) authDisplayNameField.hidden = !isReg;
+  if (authModalTitle) authModalTitle.textContent = isReg ? "Create Account" : "Sign In";
+  if (authSubmitBtn) authSubmitBtn.textContent = isReg ? "Create Account" : "Sign In";
+  if (authPassword) authPassword.autocomplete = isReg ? "new-password" : "current-password";
+  setAuthStatus(authStatusMsg, "");
+}
+
+function updateAuthUI() {
+  if (currentAuthUser) {
+    const label = (currentAuthUser.displayName || currentAuthUser.identifier || "Account").trim();
+    const shortLabel = label.length > 16 ? `${label.slice(0, 15)}…` : label;
+    if (authBtnLabel) authBtnLabel.textContent = shortLabel;
+    if (authBtn) {
+      authBtn.classList.add("active");
+      authBtn.setAttribute("aria-label", `Signed in as ${currentAuthUser.identifier || label}. Click to manage account.`);
+    }
+    if (authModalTitle) authModalTitle.textContent = "Your Account";
+    if (authFormView) authFormView.hidden = true;
+    if (authAccountView) authAccountView.hidden = false;
+    if (authAccountAvatar) authAccountAvatar.textContent = label.charAt(0).toUpperCase() || "U";
+    if (authAccountName) authAccountName.textContent = currentAuthUser.displayName || "User";
+    if (authAccountIdentifier) authAccountIdentifier.textContent = currentAuthUser.identifier || "";
+    setAuthStatus(authAccountStatusMsg, "");
+  } else {
+    if (authBtnLabel) authBtnLabel.textContent = "Sign In";
+    if (authBtn) {
+      authBtn.classList.remove("active");
+      authBtn.setAttribute("aria-label", "Account sign in");
+    }
+    if (authFormView) authFormView.hidden = false;
+    if (authAccountView) authAccountView.hidden = true;
+    setAuthMode(authMode);
+  }
+}
+
+function setAuthModalOpen(open) {
+  if (!authModal) return;
+  if (open) {
+    updateAuthUI();
+    setAuthStatus(authStatusMsg, "");
+    setAuthStatus(authAccountStatusMsg, "");
+  }
+  authModal.classList.toggle("open", open);
+  authModal.setAttribute("aria-hidden", String(!open));
+  if (open && !currentAuthUser && authIdentifier) {
+    window.setTimeout(() => authIdentifier.focus(), 60);
+  }
+}
+
+async function fetchAuthMe() {
+  try {
+    const res = await fetch("/api/auth/me", { credentials: "same-origin" });
+    if (!res.ok) return;
+    const data = await res.json().catch(() => ({}));
+    currentAuthUser = data && data.authenticated && data.user ? data.user : null;
+    updateAuthUI();
+  } catch {
+    // Backend unavailable — leave button as Sign In
+  }
+}
+
+if (authBtn) authBtn.addEventListener("click", () => setAuthModalOpen(true));
+if (closeAuthModalBtn) closeAuthModalBtn.addEventListener("click", () => setAuthModalOpen(false));
+if (authModal) {
+  authModal.addEventListener("click", (e) => {
+    if (e.target === authModal) setAuthModalOpen(false);
+  });
+}
+if (authTabLogin) authTabLogin.addEventListener("click", () => setAuthMode("login"));
+if (authTabRegister) authTabRegister.addEventListener("click", () => setAuthMode("register"));
+
+if (authForm) {
+  authForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const identifier = (authIdentifier && authIdentifier.value.trim()) || "";
+    const password = (authPassword && authPassword.value) || "";
+    const displayName = (authDisplayName && authDisplayName.value.trim()) || "";
+
+    if (!identifier) {
+      setAuthStatus(authStatusMsg, "Please enter your email or phone number.", "error");
+      return;
+    }
+    if (password.length < 6) {
+      setAuthStatus(authStatusMsg, "Password must be at least 6 characters.", "error");
+      return;
+    }
+
+    const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const payload = authMode === "register"
+      ? { identifier, password, displayName }
+      : { identifier, password };
+
+    if (authSubmitBtn) authSubmitBtn.disabled = true;
+    setAuthStatus(authStatusMsg, authMode === "register" ? "Creating account..." : "Signing in...");
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setAuthStatus(authStatusMsg, data.error || `Request failed (HTTP ${res.status}).`, "error");
+        return;
+      }
+
+      currentAuthUser = data.user || { identifier, displayName };
+      if (authPassword) authPassword.value = "";
+      updateAuthUI();
+      setAuthStatus(authAccountStatusMsg, authMode === "register" ? "Account created & signed in." : "Signed in successfully.", "ok");
+      window.setTimeout(() => setAuthModalOpen(false), 650);
+    } catch {
+      setAuthStatus(authStatusMsg, "Server unreachable. Please try again when the backend is running.", "error");
+    } finally {
+      if (authSubmitBtn) authSubmitBtn.disabled = false;
+    }
+  });
+}
+
+if (authLogoutBtn) {
+  authLogoutBtn.addEventListener("click", async () => {
+    authLogoutBtn.disabled = true;
+    setAuthStatus(authAccountStatusMsg, "Signing out...");
+    try {
+      const res = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "same-origin"
+      });
+      if (!res.ok) {
+        setAuthStatus(authAccountStatusMsg, "Could not sign out. Please try again.", "error");
+        return;
+      }
+      currentAuthUser = null;
+      if (authIdentifier) authIdentifier.value = "";
+      if (authPassword) authPassword.value = "";
+      if (authDisplayName) authDisplayName.value = "";
+      setAuthMode("login");
+      updateAuthUI();
+      setAuthStatus(authStatusMsg, "You have been signed out.", "ok");
+    } catch {
+      setAuthStatus(authAccountStatusMsg, "Server unreachable while signing out.", "error");
+    } finally {
+      authLogoutBtn.disabled = false;
+    }
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && authModal && authModal.classList.contains("open")) {
+    setAuthModalOpen(false);
+  }
+});
+
+fetchAuthMe();

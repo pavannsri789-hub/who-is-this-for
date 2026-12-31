@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <title>Who Is This For — 3D Spiral Memory Staircase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=6" />
+</head>
+<body>
+  <!-- Ambient Stardust & Glow Canvas -->
+  <canvas id="bgCanvas"></canvas>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Entry Welcome Page -->
+  <section class="welcome-screen" id="welcomeScreen" aria-label="Welcome entry page">
+    <div class="welcome-card">
+      <p class="eyebrow">3D MEMORY STAIRCASE</p>
+      <h1 class="welcome-title">Who is this <span>for?</span></h1>
+      <p class="welcome-sub">Choose your crush to set the mood, colors &amp; story before entering the staircase.</p>
+
+      <div class="gender-grid" role="radiogroup" aria-label="Select crush">
+        <button class="gender-option active" data-gender="female" type="button" aria-pressed="true">
+          <div class="gender-icon female-icon">♀</div>
+          <div class="gender-info">
+            <strong>For Her</strong>
+            <span>Rose glow &amp; soft blush theme</span>
+          </div>
+          <span class="gender-check">✓</span>
+        </button>
+
+        <button class="gender-option" data-gender="male" type="button" aria-pressed="false">
+          <div class="gender-icon male-icon">♂</div>
+          <div class="gender-info">
+            <strong>For Him</strong>
+            <span>Midnight blue &amp; silver theme</span>
+          </div>
+          <span class="gender-check">✓</span>
+        </button>
+      </div>
+
+      <div class="welcome-name-wrap">
+        <label for="welcomeNameInput">Their Name</label>
+        <input type="text" id="welcomeNameInput" value="Ananya" placeholder="Enter their name..." maxlength="28" />
+      </div>
+
+      <div class="welcome-row">
+        <div class="welcome-field">
+          <label for="welcomeLangSelect">Quote Language</label>
+          <select id="welcomeLangSelect">
+            <option value="english">English</option>
+            <option value="hinglish">Hinglish</option>
+            <option value="tenglish">Tenglish (Telugu in English)</option>
+            <option value="hindi">हिन्दी (Hindi)</option>
+            <option value="telugu">తెలుగు (Telugu)</option>
+            <option value="tamil">தமிழ் (Tamil)</option>
+          </select>
+        </div>
+
+        <div class="welcome-field">
+          <label for="welcomeMoodSelect">Your Vibe / Feeling</label>
+          <select id="welcomeMoodSelect">
+            <option value="crush">First Crush ✨</option>
+            <option value="deep">Deep Love ❤️</option>
+            <option value="shy">Shy &amp; Secret 🤍</option>
+            <option value="flirty">Flirty &amp; Playful 😉</option>
+            <option value="miss">Missing You 🌙</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="welcome-name-wrap">
+        <label for="welcomeFeelingInput">Describe Your Feeling (optional)</label>
+        <input type="text" id="welcomeFeelingInput" placeholder="e.g., Her smile makes my worst days better..." maxlength="110" />
+      </div>
+
+      <button id="enterStaircaseBtn" class="btn-primary welcome-enter-btn" type="button">
+        Generate Quotes &amp; Enter →
+      </button>
+
+      <button id="welcomeHistoryBtn" class="welcome-history-link" type="button" hidden>
+        🕒 View Saved History (<span id="welcomeHistoryCount">0</span>)
+      </button>
+    </div>
+  </section>
+
+  <!-- Top Minimal Header -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span id="headerTitle">For You</span>
+    </div>
+    <div class="top-actions">
+      <button id="backToWelcomeBtn" class="pill-btn secondary" aria-label="Switch crush">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span id="genderBadgeLabel">For Her</span>
+      </button>
+      <button id="historyBtn" class="pill-btn secondary" aria-label="View saved history" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>History</span>
+      </button>
+      <button id="toggleCustomize" class="pill-btn" aria-label="Customize page">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Customize</span>
+      </button>
+      <button id="authBtn" class="pill-btn secondary" aria-label="Account sign in" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="authBtnLabel">Sign In</span>
+      </button>
+      <button id="autoTourBtn" class="pill-btn secondary" aria-label="Auto climb">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Auto</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fixed 3D Viewport Stage -->
+  <div class="stage">
+    <div class="scene" id="scene">
+      <!-- Central glowing helical spine -->
+      <div class="helix-axis"></div>
+      <!-- 3D staircase container -->
+      <div class="staircase" id="staircase"></div>
+    </div>
+
+    <!-- Intro Overlay (fades out on scroll) -->
+    <div class="hero-overlay" id="heroOverlay">
+      <p class="eyebrow">A LITTLE NOTE FOR</p>
+      <h1 id="crushNameHeading">Ananya</h1>
+      <p class="subtitle" id="heroSubtitle">Every little moment with you feels like climbing a dream.</p>
+      <div class="scroll-cue">
+        <span>Scroll to climb</span>
+        <div class="scroll-line"></div>
+      </div>
+    </div>
+
+    <!-- Active Step Caption HUD -->
+    <div class="caption-hud" id="captionHud">
+      <span class="step-badge" id="stepBadge">01 / 08</span>
+      <p class="step-caption" id="stepCaption">The first time you smiled, everything went quiet.</p>
+    </div>
+
+    <!-- Final Secret Message Card (appears at top of staircase) -->
+    <div class="finale-card" id="finaleCard">
+      <div class="finale-inner">
+        <div class="finale-heart">♥</div>
+        <p class="finale-kicker">AT THE TOP OF THE STAIRS</p>
+        <h2 id="finaleTitle">I really like you.</h2>
+        <p id="finaleMessage">
+          You make ordinary days feel warm and unforgettable. I built this tiny staircase just so you'd know how special you are to me. Would you go out for coffee with me sometime?
+        </p>
+        <div class="finale-actions">
+          <button id="yesBtn" class="btn-primary">Yes, let's go! ✨</button>
+          <button id="replayBtn" class="btn-ghost">Climb again</button>
+        </div>
+        <p class="yes-response" id="yesResponse"></p>
+      </div>
+    </div>
+
+    <!-- Progress Rail -->
+    <div class="progress-rail">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-dots" id="progressDots"></div>
+    </div>
+  </div>
+
+  <!-- Invisible Scroll Spacer for silky native scroll height -->
+  <div class="scroll-spacer" id="scrollSpacer"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Photo Zoom Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+    <div class="lightbox-content">
+      <img id="lightboxImg" src="" alt="Memory" />
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Customizer Drawer -->
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h3>Personalize This Page</h3>
+        <p>Upload photos & edit your message</p>
+      </div>
+      <button id="closeDrawer" class="icon-close" aria-label="Close customizer">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <label class="field">
+        <span>Crush's Name</span>
+        <input type="text" id="inputName" value="Ananya" placeholder="e.g., Priya, Kabir..." maxlength="32" />
+      </label>
+
+      <label class="field">
+        <span>Opening Subtitle</span>
+        <input type="text" id="inputSubtitle" value="Every little moment with you feels like climbing a dream." maxlength="140" />
+      </label>
+
+      <label class="field">
+        <span>Final Headline</span>
+        <input type="text" id="inputFinaleTitle" value="I really like you." maxlength="80" />
+      </label>
+
+      <label class="field">
+        <span>Final Secret Message</span>
+        <textarea id="inputFinaleMsg" rows="4" maxlength="500">You make ordinary days feel warm and unforgettable. I built this tiny staircase just so you'd know how special you are to me. Would you go out for coffee with me sometime?</textarea>
+      </label>
+
+      <div class="field">
+        <span>Upload Photos (replaces staircase cards)</span>
+        <label class="consent-box" for="uploadConsentCheckbox">
+          <input type="checkbox" id="uploadConsentCheckbox" />
+          <span>I confirm I have permission to use these photos and consent to saving my uploaded photos &amp; message on the server so the site owner/admin can view &amp; moderate them (SVG/scripts are auto-blocked).</span>
+        </label>
+        <label class="upload-zone is-disabled" for="photoUpload" id="uploadZoneLabel" aria-disabled="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Choose photos from device</span>
+          <input type="file" id="photoUpload" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden disabled />
+        </label>
+        <p class="hint" id="uploadStatusHint">Check the consent box above to unlock photo upload (JPG, PNG, WebP, GIF • max 10 MB each).</p>
+      </div>
+
+      <div class="field">
+        <div class="field-header-row">
+          <span>Edit Step Captions</span>
+          <button id="regenQuotesBtn" class="mini-pill-btn" type="button">✨ Regenerate Quotes</button>
+        </div>
+        <div id="captionEditorList" class="caption-editor-list"></div>
+      </div>
+
+      <div class="drawer-footer">
+        <button id="resetDemoBtn" class="btn-ghost full">Reset Demo</button>
+        <button id="applyCustomBtn" class="btn-primary full">Save & Preview</button>
+      </div>
+    </div>
+  </aside>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- Saved History Drawer -->
+  <aside class="drawer history-drawer" id="historyDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h3>Saved History</h3>
+        <p>Your recent creations (stored locally)</p>
+      </div>
+      <button id="closeHistoryDrawer" class="icon-close" aria-label="Close history" type="button">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div id="historyList" class="history-list"></div>
+      <div class="drawer-footer">
+        <button id="clearHistoryBtn" class="btn-ghost full" type="button">Clear All History</button>
+      </div>
+      <div style="text-align:center;margin-top:10px;">
+        <a href="/admin.html" style="font-size:11px;color:inherit;opacity:0.5;text-decoration:none;letter-spacing:0.04em;">Owner Admin</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- User Auth Modal -->
+  <div class="auth-modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <button id="closeAuthModal" class="icon-close auth-modal-close" aria-label="Close account dialog" type="button">✕</button>
+      <p class="eyebrow">YOUR ACCOUNT</p>
+      <h3 id="authModalTitle" class="auth-modal-title">Sign In</h3>
+
+      <div id="authFormView">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="authTabLogin" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="auth-tab" id="authTabRegister" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <form id="authForm" class="auth-form" novalidate>
+          <label class="field" id="authDisplayNameField" hidden>
+            <span>Display Name</span>
+            <input type="text" id="authDisplayName" placeholder="e.g., Arjun, Priya..." maxlength="40" autocomplete="name" />
+          </label>
+
+          <label class="field">
+            <span>Email or Phone Number</span>
+            <input type="text" id="authIdentifier" placeholder="you@example.com or 9876543210" maxlength="120" autocomplete="username" required />
+          </label>
+
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="authPassword" placeholder="At least 6 characters" maxlength="128" autocomplete="current-password" required />
+          </label>
+
+          <p class="auth-status" id="authStatusMsg" role="status" aria-live="polite"></p>
+
+          <button type="submit" id="authSubmitBtn" class="btn-primary auth-submit-btn">Sign In</button>
+        </form>
+
+        <p class="auth-note">Local account auth (OTP requires SMS/Email gateway in production).</p>
+      </div>
+
+      <div id="authAccountView" hidden>
+        <div class="auth-account-info">
+          <div class="auth-account-avatar" id="authAccountAvatar">U</div>
+          <div>
+            <strong id="authAccountName">User</strong>
+            <span id="authAccountIdentifier"></span>
+          </div>
+        </div>
+        <p class="auth-status" id="authAccountStatusMsg" role="status" aria-live="polite"></p>
+        <button type="button" id="authLogoutBtn" class="btn-ghost auth-submit-btn">Log Out</button>
+        <p class="auth-note">Local account auth (OTP requires SMS/Email gateway in production).</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=6"></script>
+</body>
+</html>

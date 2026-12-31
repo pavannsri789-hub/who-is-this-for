@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>Who Is This For — Admin Moderation Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css?v=2" />
+</head>
+<body>
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+
+  <!-- Login Screen -->
+  <section class="login-wrap" id="loginView">
+    <div class="login-card">
+      <p class="eyebrow">OWNER MODERATION PANEL</p>
+      <h1>Admin <span>Access</span></h1>
+      <p class="sub">Only consented &amp; auto-verified submissions are displayed here. Protected by server-side session auth.</p>
+      <form id="loginForm">
+        <label for="adminPassword">Admin Password</label>
+        <input type="password" id="adminPassword" placeholder="Enter admin password..." required autocomplete="current-password" />
+        <button type="submit" class="btn-primary full">Sign In →</button>
+        <p class="error-msg" id="loginError"></p>
+      </form>
+      <a class="back-link" href="/">← Back to 3D Staircase</a>
+    </div>
+  </section>
+
+  <!-- Dashboard Screen -->
+  <main class="dashboard" id="dashboardView" hidden>
+    <header class="dash-header">
+      <div>
+        <p class="eyebrow">CONSENTED SUBMISSIONS</p>
+        <h1>Moderation <span>Dashboard</span></h1>
+      </div>
+      <div class="dash-actions">
+        <a class="btn-ghost" href="/">Open App</a>
+        <button class="btn-ghost" id="refreshBtn" type="button">↻ Refresh</button>
+        <button class="btn-primary" id="logoutBtn" type="button">Log Out</button>
+      </div>
+    </header>
+
+    <section class="stats-row">
+      <div class="stat-card">
+        <span class="stat-label">Consented Submissions</span>
+        <strong id="statSubmissions">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Auto-Verified Photos</span>
+        <strong id="statPhotos">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Registered Users</span>
+        <strong id="statUsers">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Security Status</span>
+        <strong class="ok-text">✓ Active</strong>
+      </div>
+    </section>
+
+    <section class="users-section">
+      <h2 class="section-title">Registered Users</h2>
+      <div class="users-list" id="usersList"></div>
+    </section>
+
+    <h2 class="section-title">Consented Submissions</h2>
+    <section class="subs-grid" id="submissionsGrid"></section>
+  </main>
+
+  <script src="admin.js?v=2"></script>
+</body>
+</html>

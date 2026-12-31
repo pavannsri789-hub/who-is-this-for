@@ -1,0 +1,22 @@
+# Local data & uploaded photos (never commit private submissions)
+data/
+uploads/
+*.db
+*.sqlite*
+
+# Python
+__pycache__/
+*.pyc
+
+# Environment & secrets
+.env
+.env.*
+
+# Deployment & tooling
+.vercel/
+node_modules/
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
