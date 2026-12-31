@@ -1301,6 +1301,9 @@ document.getElementById("applyCustomBtn").addEventListener("click", () => {
   const lang = (welcomeLangSelect && welcomeLangSelect.value) || "english";
   const mood = (welcomeMoodSelect && welcomeMoodSelect.value) || "crush";
   const feelingText = (welcomeFeelingInput && welcomeFeelingInput.value) || "";
+  const songUrlVal = inputSongUrl ? inputSongUrl.value.trim() : "";
+  if (welcomeSongInput) welcomeSongInput.value = songUrlVal;
+  applySongEmbed(songUrlVal);
   const captions = stepsData.map(s => s.caption);
   saveHistoryEntry({
     gender: currentGender,
@@ -1311,7 +1314,8 @@ document.getElementById("applyCustomBtn").addEventListener("click", () => {
     subtitle: heroSubtitle.textContent,
     finaleTitle: finaleTitle.textContent,
     finaleMessage: finaleMessage.textContent,
-    captions
+    captions,
+    songUrl: songUrlVal
   });
   submitToBackend({
     name,
@@ -1402,6 +1406,8 @@ genderOptions.forEach(btn => {
 const welcomeLangSelect = document.getElementById("welcomeLangSelect");
 const welcomeMoodSelect = document.getElementById("welcomeMoodSelect");
 const welcomeFeelingInput = document.getElementById("welcomeFeelingInput");
+const welcomeSongInput = document.getElementById("welcomeSongInput");
+const inputSongUrl = document.getElementById("inputSongUrl");
 const regenQuotesBtn = document.getElementById("regenQuotesBtn");
 
 document.getElementById("enterStaircaseBtn").addEventListener("click", () => {
@@ -1409,6 +1415,9 @@ document.getElementById("enterStaircaseBtn").addEventListener("click", () => {
   const lang = welcomeLangSelect.value || "english";
   const mood = welcomeMoodSelect.value || "crush";
   const feelingText = welcomeFeelingInput.value || "";
+  const songUrlVal = welcomeSongInput ? welcomeSongInput.value.trim() : "";
+  if (inputSongUrl) inputSongUrl.value = songUrlVal;
+  applySongEmbed(songUrlVal);
 
   applyGeneratedQuotes({ lang, mood, name: chosenName, feelingText });
   const generatedCaptions = stepsData.map(s => s.caption);
@@ -1421,7 +1430,8 @@ document.getElementById("enterStaircaseBtn").addEventListener("click", () => {
     subtitle: heroSubtitle.textContent,
     finaleTitle: finaleTitle.textContent,
     finaleMessage: finaleMessage.textContent,
-    captions: generatedCaptions
+    captions: generatedCaptions,
+    songUrl: songUrlVal
   });
   submitToBackend({
     name: chosenName,
@@ -1506,7 +1516,8 @@ function saveHistoryEntry(entry) {
     subtitle: String(entry.subtitle || "").slice(0, 140),
     finaleTitle: String(entry.finaleTitle || "").slice(0, 80),
     finaleMessage: String(entry.finaleMessage || "").slice(0, 500),
-    captions: Array.isArray(entry.captions) ? entry.captions.slice(0, 20).map(c => String(c || "").slice(0, 180)) : []
+    captions: Array.isArray(entry.captions) ? entry.captions.slice(0, 20).map(c => String(c || "").slice(0, 180)) : [],
+    songUrl: String(entry.songUrl || "").slice(0, 240)
   };
 
   const items = loadHistory();
@@ -1571,6 +1582,11 @@ function restoreHistoryEntry(entry) {
   }
 
   buildStaircase();
+  if (entry.songUrl) {
+    if (inputSongUrl) inputSongUrl.value = entry.songUrl;
+    if (welcomeSongInput) welcomeSongInput.value = entry.songUrl;
+    applySongEmbed(entry.songUrl);
+  }
   setHistoryDrawer(false);
   welcomeScreen.classList.add("hidden");
   document.body.classList.remove("welcome-locked");
@@ -2072,3 +2088,241 @@ document.addEventListener("keydown", (e) => {
 });
 
 fetchAuthMe();
+
+// ============================================================
+// Shareable Custom Link (#for=base64url) & How-to-Share Modal
+// ============================================================
+const shareBtn = document.getElementById("shareBtn");
+const shareModal = document.getElementById("shareModal");
+const closeShareModalBtn = document.getElementById("closeShareModal");
+const shareUrlInput = document.getElementById("shareUrlInput");
+const copyShareBtn = document.getElementById("copyShareBtn");
+const shareStatusMsg = document.getElementById("shareStatusMsg");
+const whatsappShareBtn = document.getElementById("whatsappShareBtn");
+
+function encodeSharePayload(obj) {
+  const json = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(json);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeSharePayload(hashVal) {
+  try {
+    const b64 = hashVal.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+    const bin = atob(padded);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function buildShareUrl() {
+  const payload = {
+    n: stripControlChars(inputName.value || crushNameHeading.textContent || "You", 32),
+    g: currentGender === "male" ? "male" : "female",
+    l: (welcomeLangSelect && welcomeLangSelect.value) || "english",
+    s: stripControlChars(heroSubtitle.textContent, 140),
+    ft: stripControlChars(finaleTitle.textContent, 80),
+    fm: stripControlChars(finaleMessage.textContent, 500),
+    c: stepsData.slice(0, 10).map(st => stripControlChars(st.caption, 180)),
+    mu: stripControlChars((inputSongUrl && inputSongUrl.value) || (welcomeSongInput && welcomeSongInput.value) || "", 240)
+  };
+  const base = `${window.location.origin}${window.location.pathname}`;
+  return `${base}#for=${encodeSharePayload(payload)}`;
+}
+
+function openShareModal() {
+  if (!shareModal) return;
+  const url = buildShareUrl();
+  if (shareUrlInput) shareUrlInput.value = url;
+  if (whatsappShareBtn) {
+    const crush = stripControlChars(inputName.value || crushNameHeading.textContent || "", 32);
+    const text = crush
+      ? `Hey ${crush}, I made something special for you ✨ Open this: ${url}`
+      : `I made something special for you ✨ Open this: ${url}`;
+    whatsappShareBtn.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  }
+  setAuthStatus(shareStatusMsg, "");
+  shareModal.classList.add("open");
+  shareModal.setAttribute("aria-hidden", "false");
+}
+
+function closeShareModal() {
+  if (!shareModal) return;
+  shareModal.classList.remove("open");
+  shareModal.setAttribute("aria-hidden", "true");
+}
+
+if (shareBtn) shareBtn.addEventListener("click", openShareModal);
+if (closeShareModalBtn) closeShareModalBtn.addEventListener("click", closeShareModal);
+if (shareModal) {
+  shareModal.addEventListener("click", (e) => {
+    if (e.target === shareModal) closeShareModal();
+  });
+}
+if (copyShareBtn) {
+  copyShareBtn.addEventListener("click", async () => {
+    const url = (shareUrlInput && shareUrlInput.value) || buildShareUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+      setAuthStatus(shareStatusMsg, "✓ Personal link copied! Paste it in WhatsApp or Instagram DM.", "ok");
+    } catch {
+      if (shareUrlInput) {
+        shareUrlInput.select();
+        document.execCommand("copy");
+        setAuthStatus(shareStatusMsg, "✓ Link selected & copied!", "ok");
+      }
+    }
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && shareModal && shareModal.classList.contains("open")) {
+    closeShareModal();
+  }
+});
+
+// Auto-load shared link (#for=...) directly into staircase (skips Welcome gate for recipient)
+function loadFromShareHash() {
+  const hash = window.location.hash || "";
+  if (!hash.startsWith("#for=")) return;
+  const data = decodeSharePayload(hash.slice(5));
+  if (!data) return;
+
+  const gender = data.g === "male" ? "male" : "female";
+  applyGenderTheme(gender, false);
+
+  const safeName = stripControlChars(data.n || "You", 32) || "You";
+  const safeSub = stripControlChars(data.s || PRESETS[gender].subtitle, 140);
+  const safeFt = stripControlChars(data.ft || PRESETS[gender].finaleTitle, 80);
+  const safeFm = stripControlChars(data.fm || PRESETS[gender].finaleMessage, 500);
+  const safeLang = (data.l && QUOTE_POOLS[data.l]) ? data.l : "english";
+
+  if (welcomeLangSelect) welcomeLangSelect.value = safeLang;
+  inputName.value = safeName;
+  welcomeNameInput.value = safeName;
+  inputSubtitle.value = safeSub;
+  inputFinaleTitle.value = safeFt;
+  inputFinaleMsg.value = safeFm;
+
+  headerTitle.textContent = safeName;
+  crushNameHeading.textContent = safeName;
+  heroSubtitle.textContent = safeSub;
+  finaleTitle.textContent = safeFt;
+  finaleMessage.textContent = safeFm;
+
+  if (Array.isArray(data.c) && data.c.length) {
+    const baseSteps = PRESETS[gender].steps;
+    stepsData = data.c.slice(0, 10).map((cap, i) => ({
+      src: baseSteps[i % baseSteps.length].src,
+      caption: stripControlChars(cap, 180)
+    }));
+  }
+
+  buildStaircase();
+  const sharedSong = stripControlChars(data.mu || "", 240);
+  if (sharedSong) {
+    if (inputSongUrl) inputSongUrl.value = sharedSong;
+    if (welcomeSongInput) welcomeSongInput.value = sharedSong;
+    applySongEmbed(sharedSong);
+  }
+  welcomeScreen.classList.add("hidden");
+  document.body.classList.remove("welcome-locked");
+  yesResponse.textContent = "";
+  window.scrollTo({ top: 0 });
+}
+
+// ============================================================
+// Spotify / YouTube Background Song Embed (Strict ID validation)
+// ============================================================
+const musicDock = document.getElementById("musicDock");
+const musicDockLabel = document.getElementById("musicDockLabel");
+const musicDockToggle = document.getElementById("musicDockToggle");
+const musicFrameWrap = document.getElementById("musicFrameWrap");
+
+function parseSongEmbed(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  let parsed;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:") return null;
+  const host = parsed.hostname.toLowerCase();
+
+  // Spotify track: https://open.spotify.com/track/<id> or /intl-xx/track/<id>
+  if (host === "open.spotify.com") {
+    const m = parsed.pathname.match(/\/track\/([a-zA-Z0-9]{10,32})/);
+    if (m) {
+      return {
+        provider: "Spotify",
+        src: `https://open.spotify.com/embed/track/${m[1]}?utm_source=generator&theme=0`,
+        height: 80
+      };
+    }
+  }
+
+  // YouTube: youtube.com/watch?v=<id>, youtu.be/<id>, youtube.com/shorts/<id>
+  if (host === "youtu.be") {
+    const id = parsed.pathname.replace(/^\/+/, "").split("/")[0];
+    if (/^[a-zA-Z0-9_-]{6,20}$/.test(id)) {
+      return {
+        provider: "YouTube",
+        src: `https://www.youtube-nocookie.com/embed/${id}?rel=0`,
+        height: 152
+      };
+    }
+  }
+  if (host === "www.youtube.com" || host === "youtube.com" || host === "m.youtube.com") {
+    let id = parsed.searchParams.get("v") || "";
+    if (!id) {
+      const sm = parsed.pathname.match(/\/(?:shorts|embed)\/([a-zA-Z0-9_-]{6,20})/);
+      if (sm) id = sm[1];
+    }
+    if (/^[a-zA-Z0-9_-]{6,20}$/.test(id)) {
+      return {
+        provider: "YouTube",
+        src: `https://www.youtube-nocookie.com/embed/${id}?rel=0`,
+        height: 152
+      };
+    }
+  }
+  return null;
+}
+
+function applySongEmbed(rawUrl) {
+  if (!musicDock || !musicFrameWrap) return;
+  musicFrameWrap.textContent = "";
+  const info = parseSongEmbed(rawUrl);
+  if (!info) {
+    musicDock.hidden = true;
+    return;
+  }
+  const iframe = document.createElement("iframe");
+  iframe.src = info.src;
+  iframe.height = String(info.height);
+  iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  iframe.loading = "lazy";
+  iframe.title = `${info.provider} soundtrack player`;
+  musicFrameWrap.appendChild(iframe);
+  if (musicDockLabel) musicDockLabel.textContent = `🎵 ${info.provider} Track`;
+  musicDock.classList.remove("is-collapsed");
+  if (musicDockToggle) musicDockToggle.textContent = "Hide";
+  musicDock.hidden = false;
+}
+
+if (musicDockToggle && musicDock) {
+  musicDockToggle.addEventListener("click", () => {
+    const collapsed = musicDock.classList.toggle("is-collapsed");
+    musicDockToggle.textContent = collapsed ? "Show" : "Hide";
+  });
+}
+
+loadFromShareHash();

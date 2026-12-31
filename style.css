@@ -1536,3 +1536,146 @@ body.theme-male .auth-modal-card {
     padding: 28px 20px;
   }
 }
+
+/* Share Modal & How-to-Share */
+.share-modal-card {
+  width: min(94vw, 460px);
+}
+
+.share-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.share-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+
+.share-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--btn-gradient);
+  color: #0e0a14;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.share-step-item p {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.share-step-item strong {
+  color: var(--text);
+}
+
+.share-url-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.share-url-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  outline: none;
+}
+
+.share-quick-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.share-wa-btn {
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Floating Spotify / YouTube Music Player Widget */
+.music-dock {
+  position: fixed;
+  bottom: 42px;
+  left: 18px;
+  z-index: 38;
+  width: min(86vw, 310px);
+  border-radius: 18px;
+  background: rgba(16, 11, 22, 0.88);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.music-dock.is-collapsed .music-frame-wrap {
+  display: none;
+}
+
+.music-dock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent-soft);
+}
+
+.music-dock-toggle {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.7rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.music-frame-wrap {
+  width: 100%;
+  padding: 0 8px 8px;
+}
+
+.music-frame-wrap iframe {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .music-dock {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: auto;
+    top: 88px;
+    width: min(92vw, 320px);
+  }
+}
