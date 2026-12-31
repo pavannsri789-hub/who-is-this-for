@@ -795,33 +795,39 @@ function scrollToStep(idx) {
   window.scrollTo({ top: p * maxScroll, behavior: "smooth" });
 }
 
-// Helical 3D Round Staircase Math
+// Helical 3D Round Staircase Math (non-overlapping chord geometry + depth sorting)
 function updateScene() {
   const isMobile = window.innerWidth < 640;
-  const radius = isMobile ? 210 : 340;
-  const anglePerStep = 46; // degrees around the spiral axis
-  const verticalStep = isMobile ? 160 : 185; // climb height per step
+  // Wide chord spacing guarantees adjacent cards never slice or overlap
+  const radius = isMobile ? 255 : 375;
+  const anglePerStep = isMobile ? 62 : 56; // degrees around the spiral axis
+  const verticalStep = isMobile ? 195 : 215; // vertical climb per step
   const total = stepsData.length;
 
   // Map scroll progress 0..1 to continuous step camera coordinate
   const climbSpan = Math.max(1, total - 1);
-  // Slight lead-in before step 0 and lead-out to finale
   const cameraStep = ((currentProgress - 0.10) / 0.74) * climbSpan;
 
-  // Move & counter-rotate the whole spiral so the active step sweeps smoothly to front-center
+  // Smooth continuous camera distance (no abrupt jump at 0.08)
+  const leadT = Math.min(1, Math.max(0, currentProgress / 0.10));
+  const sceneZ = isMobile
+    ? (-340 + leadT * 60)
+    : (-270 + leadT * 90);
   const cameraAngle = -cameraStep * anglePerStep;
   const cameraY = cameraStep * verticalStep;
-  const sceneZ = currentProgress < 0.08 ? -260 + currentProgress * 1200 : -140;
 
-  staircaseEl.style.transform = `translate3d(0px, ${cameraY}px, ${sceneZ}px) rotateY(${cameraAngle}deg)`;
+  staircaseEl.style.transform = `translate3d(0px, ${cameraY.toFixed(1)}px, ${sceneZ.toFixed(1)}px) rotateY(${cameraAngle.toFixed(2)}deg)`;
 
-  // Place each step along the helix & style by distance from camera focal plane
+  // Place each step along the helix & sort strictly by z-depth relative to camera
   let closestIdx = 0;
   let minDiff = Infinity;
 
   stepEls.forEach((el, i) => {
     const theta = i * anglePerStep;
     const y = -i * verticalStep;
+    const relRad = ((theta + cameraAngle) * Math.PI) / 180;
+    const depth = Math.cos(relRad); // +1 front, -1 back
+
     el.style.transform = `rotateY(${theta}deg) translateZ(${radius}px) translateY(${y}px)`;
 
     const diff = Math.abs(i - cameraStep);
@@ -830,20 +836,29 @@ function updateScene() {
       closestIdx = i;
     }
 
-    const opacity = currentProgress > 0.90
-      ? Math.max(0.08, 0.55 - (currentProgress - 0.90) * 5)
-      : Math.max(0.14, 1 - diff * 0.24);
-    const blur = diff > 1.3 ? Math.min(4, (diff - 1.3) * 1.4) : 0;
+    // Strict back-to-front z-index prevents cards cutting over the active card
+    el.style.zIndex = String(Math.round((depth + 1) * 50) + (diff < 0.55 ? 40 : 0));
+
+    let opacity;
+    if (currentProgress > 0.89) {
+      opacity = Math.max(0, 0.5 - (currentProgress - 0.89) * 5.5);
+    } else if (diff > 2.2 || depth < -0.15) {
+      opacity = 0;
+    } else {
+      opacity = Math.max(0, Math.min(1, (1 - diff * 0.34) * (0.45 + 0.65 * Math.max(0, depth))));
+    }
 
     el.style.opacity = opacity.toFixed(3);
-    el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
+    el.style.visibility = opacity < 0.03 ? "hidden" : "visible";
+    el.style.pointerEvents = opacity < 0.25 ? "none" : "auto";
+    el.style.filter = "none";
     el.classList.toggle("is-active", diff < 0.52 && currentProgress >= 0.08 && currentProgress <= 0.88);
   });
 
   // Hero fade out as user begins climbing
-  const heroAlpha = Math.max(0, 1 - currentProgress / 0.11);
+  const heroAlpha = Math.max(0, 1 - currentProgress / 0.10);
   heroOverlay.style.opacity = heroAlpha.toFixed(3);
-  heroOverlay.style.transform = `translateY(${-currentProgress * 180}px) scale(${1 - currentProgress * 0.25})`;
+  heroOverlay.style.transform = `translate3d(0, ${(-currentProgress * 150).toFixed(1)}px, 0) scale(${(1 - currentProgress * 0.18).toFixed(3)})`;
   heroOverlay.style.visibility = heroAlpha <= 0.01 ? "hidden" : "visible";
 
   // Active caption HUD
@@ -860,19 +875,19 @@ function updateScene() {
   finaleCard.classList.toggle("visible", showFinale);
 
   // Progress rail
-  progressFill.style.height = `${currentProgress * 100}%`;
+  progressFill.style.height = `${(currentProgress * 100).toFixed(1)}%`;
   const dots = progressDots.querySelectorAll(".progress-dot");
   dots.forEach((d, idx) => {
     d.classList.toggle("active", idx === activeIndex && showHud);
   });
 }
 
-// Smooth animation loop (lerp)
+// Smooth animation loop (lerp — faster snap on touch devices)
 function animate() {
   targetProgress = getScrollProgress();
   const delta = targetProgress - currentProgress;
-  if (Math.abs(delta) > 0.0001) {
-    currentProgress += delta * 0.11;
+  if (Math.abs(delta) > 0.0004) {
+    currentProgress += delta * 0.16;
     updateScene();
   }
   requestAnimationFrame(animate);
