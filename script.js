@@ -2099,6 +2099,8 @@ const shareUrlInput = document.getElementById("shareUrlInput");
 const copyShareBtn = document.getElementById("copyShareBtn");
 const shareStatusMsg = document.getElementById("shareStatusMsg");
 const whatsappShareBtn = document.getElementById("whatsappShareBtn");
+const ogPreviewToggle = document.getElementById("ogPreviewToggle");
+const downloadStoryPosterBtn = document.getElementById("downloadStoryPosterBtn");
 
 function encodeSharePayload(obj) {
   const json = JSON.stringify(obj);
@@ -2137,20 +2139,153 @@ function buildShareUrl() {
   return `${base}#for=${encodeSharePayload(payload)}`;
 }
 
-function openShareModal() {
-  if (!shareModal) return;
+function updateShareTargets() {
   const url = buildShareUrl();
   if (shareUrlInput) shareUrlInput.value = url;
+  const usePreviewTeaser = !ogPreviewToggle || ogPreviewToggle.checked;
   if (whatsappShareBtn) {
     const crush = stripControlChars(inputName.value || crushNameHeading.textContent || "", 32);
-    const text = crush
-      ? `Hey ${crush}, I made something special for you ✨ Open this: ${url}`
-      : `I made something special for you ✨ Open this: ${url}`;
+    const text = usePreviewTeaser
+      ? (crush && crush !== "You"
+          ? `Created something special for your special (${crush}) ✨ Open this: ${url}`
+          : `Created something special for your special ✨ Open this: ${url}`)
+      : url;
     whatsappShareBtn.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
   }
+}
+
+function openShareModal() {
+  if (!shareModal) return;
+  updateShareTargets();
   setAuthStatus(shareStatusMsg, "");
   shareModal.classList.add("open");
   shareModal.setAttribute("aria-hidden", "false");
+}
+
+if (ogPreviewToggle) {
+  ogPreviewToggle.addEventListener("change", updateShareTargets);
+}
+
+function generateStoryPosterPng() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const isMale = currentGender === "male";
+  // Background gradient
+  const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
+  bg.addColorStop(0, isMale ? "#060b18" : "#0b0610");
+  bg.addColorStop(0.5, isMale ? "#0d1b36" : "#1f0e24");
+  bg.addColorStop(1, "#07050c");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1920);
+
+  // Soft ambient glows
+  const g1 = ctx.createRadialGradient(260, 420, 20, 260, 420, 520);
+  g1.addColorStop(0, isMale ? "rgba(110, 168, 255, 0.36)" : "rgba(255, 112, 154, 0.38)");
+  g1.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, 1080, 1920);
+
+  const g2 = ctx.createRadialGradient(820, 1380, 20, 820, 1380, 540);
+  g2.addColorStop(0, isMale ? "rgba(120, 224, 212, 0.25)" : "rgba(170, 110, 255, 0.28)");
+  g2.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, 1080, 1920);
+
+  // Subtle stars
+  for (let i = 0; i < 85; i++) {
+    const sx = ((i * 197) % 1020) + 30;
+    const sy = ((i * 389) % 1840) + 40;
+    const sr = (i % 3) * 0.9 + 1.1;
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 236, 244, ${0.25 + (i % 5) * 0.12})`;
+    ctx.fill();
+  }
+
+  // Central helical spine & 5 stylised 3D step cards
+  ctx.strokeStyle = isMale ? "rgba(140, 196, 255, 0.45)" : "rgba(255, 166, 196, 0.45)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(540, 480);
+  ctx.lineTo(540, 1390);
+  ctx.stroke();
+
+  for (let s = 0; s < 5; s++) {
+    const angle = (s - 2) * 0.56;
+    const cx = 540 + Math.sin(angle) * 245;
+    const cy = 930 - (s - 2) * 145;
+    const scale = 0.78 + Math.cos(angle) * 0.22;
+    const cw = 260 * scale;
+    const ch = 330 * scale;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = isMale ? "rgba(18, 28, 52, 0.9)" : "rgba(34, 18, 40, 0.9)";
+    ctx.strokeStyle = s === 2
+      ? (isMale ? "rgba(136, 192, 255, 0.9)" : "rgba(255, 150, 184, 0.9)")
+      : "rgba(255, 255, 255, 0.2)";
+    ctx.lineWidth = s === 2 ? 3.5 : 2;
+    ctx.beginPath();
+    ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 24);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isMale ? "#c2dcff" : "#ffc2d1";
+    ctx.font = "600 22px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`0${s + 1}`, 0, -ch / 2 + 44);
+    ctx.font = "52px sans-serif";
+    ctx.fillText(["✨", "🌙", "💌", "🌸", "♥"][s], 0, 16);
+    ctx.restore();
+  }
+
+  // Top & Bottom Typography
+  ctx.textAlign = "center";
+  ctx.fillStyle = isMale ? "#c2dcff" : "#ffc2d1";
+  ctx.font = "600 26px sans-serif";
+  ctx.fillText("WHO IS THIS FOR?", 540, 210);
+
+  ctx.fillStyle = "#fff7f9";
+  ctx.font = "italic 76px Georgia, serif";
+  ctx.fillText("Created something special", 540, 305);
+  ctx.fillStyle = isMale ? "#8ec0ff" : "#ff8fab";
+  ctx.fillText("for your special ✨", 540, 392);
+
+  // Link Sticker Guide Box
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.strokeStyle = isMale ? "rgba(136, 192, 255, 0.55)" : "rgba(255, 150, 184, 0.55)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(140, 1500, 800, 150, 32);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#fff7f9";
+  ctx.font = "700 32px sans-serif";
+  ctx.fillText("🔗 TAP LINK STICKER TO MAKE YOURS", 540, 1564);
+  ctx.fillStyle = isMale ? "#9fe7df" : "#ffc2d1";
+  ctx.font = "500 28px sans-serif";
+  ctx.fillText("who-is-this-for.vercel.app", 540, 1616);
+
+  ctx.fillStyle = "rgba(255, 240, 245, 0.6)";
+  ctx.font = "italic 28px Georgia, serif";
+  ctx.fillText("Created by Pavan", 540, 1805);
+
+  const link = document.createElement("a");
+  link.download = "who-is-this-for-story.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+if (downloadStoryPosterBtn) {
+  downloadStoryPosterBtn.addEventListener("click", () => {
+    generateStoryPosterPng();
+    setAuthStatus(shareStatusMsg, "✓ 9:16 Story poster downloaded! Upload to Instagram Story & add Link Sticker.", "ok");
+  });
 }
 
 function closeShareModal() {

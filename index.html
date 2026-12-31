@@ -6,10 +6,23 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vwizynlvwyfcpaejdmgl.supabase.co; media-src 'self' blob: data:; connect-src 'self' https://vwizynlvwyfcpaejdmgl.supabase.co; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Who Is This For — 3D Spiral Memory Staircase</title>
+  <meta name="description" content="Created something special for your special. Climb a 3D spiral memory staircase with custom quotes, music, and a secret message." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Who Is This For" />
+  <meta property="og:url" content="https://who-is-this-for.vercel.app/" />
+  <meta property="og:title" content="Who Is This For — A 3D Spiral Memory Staircase ✨" />
+  <meta property="og:description" content="Created something special for your special. Climb the 3D staircase of memories, music, and a secret note." />
+  <meta property="og:image" content="https://who-is-this-for.vercel.app/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Who Is This For — A 3D Spiral Memory Staircase ✨" />
+  <meta name="twitter:description" content="Created something special for your special." />
+  <meta name="twitter:image" content="https://who-is-this-for.vercel.app/og-card.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=16" />
+  <link rel="stylesheet" href="style.css?v=17" />
 </head>
 <body>
   <!-- Ambient Stardust & Glow Canvas -->
@@ -334,9 +347,14 @@
         <input type="text" id="shareUrlInput" readonly aria-label="Generated share link" />
         <button type="button" id="copyShareBtn" class="btn-primary">Copy</button>
       </div>
+      <label class="consent-box share-og-toggle" for="ogPreviewToggle">
+        <input type="checkbox" id="ogPreviewToggle" checked />
+        <span><strong>Rich Preview Mode (Open Graph):</strong> Include teaser caption when sharing (`"Created something special for your special ✨"`). Uncheck for a discreet bare link.</span>
+      </label>
       <p class="auth-status" id="shareStatusMsg" role="status" aria-live="polite"></p>
 
       <div class="share-quick-actions">
+        <button type="button" id="downloadStoryPosterBtn" class="btn-primary full">📸 Download 9:16 Story Poster</button>
         <a id="whatsappShareBtn" class="btn-ghost full share-wa-btn" href="#" target="_blank" rel="noopener noreferrer">Send via WhatsApp ↗</a>
       </div>
       <p class="auth-note">Privacy note: Uploaded device photos stay private in your browser/admin panel and are not packed into the URL.</p>
@@ -396,6 +414,6 @@
   </div>
 
   <script src="supabase-config.js?v=1"></script>
-  <script src="script.js?v=16"></script>
+  <script src="script.js?v=17"></script>
 </body>
 </html>

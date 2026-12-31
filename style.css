@@ -1604,8 +1604,13 @@ body.theme-male .auth-modal-card {
 
 .share-quick-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
-  margin-top: 6px;
+  margin-top: 8px;
+}
+
+.share-og-toggle {
+  margin: 8px 0 4px;
 }
 
 .share-wa-btn {
