@@ -1074,12 +1074,45 @@ function isSafeRasterDataUrl(src) {
   );
 }
 
+const SUBMIT_COOLDOWN_MS = 30_000;
+const SUBMIT_LAST_KEY = "staircase_last_submit_ts";
+
+function stripControlChars(str, maxLen = 200) {
+  return String(str || "")
+    .replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "")
+    .trim()
+    .slice(0, maxLen);
+}
+
+function hasValidRasterMagicBytes(bytes) {
+  if (!bytes || bytes.length < 12) return false;
+  // JPEG: FF D8 FF
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return true;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
+    bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a
+  ) return true;
+  // GIF87a / GIF89a
+  if (
+    bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38 &&
+    (bytes[4] === 0x37 || bytes[4] === 0x39) && bytes[5] === 0x61
+  ) return true;
+  // WebP: RIFF....WEBP
+  if (
+    bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+    bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
+  ) return true;
+  return false;
+}
+
 function dataUrlToBlob(dataUrl) {
   const [header, b64] = dataUrl.split(";base64,");
   const mime = header.replace("data:", "");
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  if (!hasValidRasterMagicBytes(bytes)) return null;
   const ext = mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "gif";
   return { blob: new Blob([bytes], { type: mime }), mime, ext };
 }
@@ -1094,8 +1127,14 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
   };
 
   const photoPaths = [];
+  let rejectedCount = 0;
   for (let i = 0; i < photos.length; i++) {
-    const { blob, mime, ext } = dataUrlToBlob(photos[i]);
+    const parsed = dataUrlToBlob(photos[i]);
+    if (!parsed) {
+      rejectedCount++;
+      continue;
+    }
+    const { blob, mime, ext } = parsed;
     const rand = (window.crypto && crypto.randomUUID)
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -1106,19 +1145,22 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
       body: blob
     });
     if (upRes.ok) photoPaths.push(path);
+    else rejectedCount++;
   }
 
   const row = {
-    name: String(name || "Anonymous").slice(0, 40),
+    name: stripControlChars(name || "Anonymous", 40) || "Anonymous",
     gender: gender === "male" ? "male" : "female",
-    language: String(language || "english").slice(0, 20),
-    mood: String(mood || "crush").slice(0, 20),
-    feeling_text: String(feelingText || "").slice(0, 160),
-    finale_title: String(finaleTitle || "").slice(0, 80),
-    finale_message: String(finaleMessage || "").slice(0, 500),
-    captions: Array.isArray(captions) ? captions.slice(0, 12) : [],
+    language: stripControlChars(language || "english", 20),
+    mood: stripControlChars(mood || "crush", 20),
+    feeling_text: stripControlChars(feelingText, 160),
+    finale_title: stripControlChars(finaleTitle, 80),
+    finale_message: stripControlChars(finaleMessage, 500),
+    captions: Array.isArray(captions) ? captions.slice(0, 12).map(c => stripControlChars(c, 180)) : [],
     photo_paths: photoPaths,
-    user_identifier: (typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.identifier) ? currentAuthUser.identifier : null,
+    user_identifier: (typeof currentAuthUser !== "undefined" && currentAuthUser && currentAuthUser.identifier)
+      ? stripControlChars(currentAuthUser.identifier, 120)
+      : null,
     consent_given: true,
     verified_status: "verified"
   };
@@ -1133,11 +1175,29 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
     const txt = await res.text().catch(() => "");
     throw new Error(txt || `HTTP ${res.status}`);
   }
-  return { verifiedPhotos: photoPaths.length, rejectedPhotos: photos.length - photoPaths.length, verifiedStatus: "verified" };
+  return { verifiedPhotos: photoPaths.length, rejectedPhotos: rejectedCount, verifiedStatus: "verified" };
 }
 
 async function submitToBackend({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions }) {
   if (!uploadConsentCheckbox || !uploadConsentCheckbox.checked) return;
+
+  // Client-side anti-spam cooldown (30s between submissions)
+  try {
+    const lastTs = Number(window.sessionStorage.getItem(SUBMIT_LAST_KEY) || "0");
+    const elapsed = Date.now() - lastTs;
+    if (lastTs && elapsed < SUBMIT_COOLDOWN_MS) {
+      const waitSec = Math.ceil((SUBMIT_COOLDOWN_MS - elapsed) / 1000);
+      if (uploadStatusHint) {
+        uploadStatusHint.classList.remove("status-ok");
+        uploadStatusHint.classList.add("status-warn");
+        uploadStatusHint.textContent = `⏳ Please wait ${waitSec}s before submitting again.`;
+      }
+      return;
+    }
+    window.sessionStorage.setItem(SUBMIT_LAST_KEY, String(Date.now()));
+  } catch {
+    // ignore sessionStorage restrictions
+  }
 
   const photos = hasCustomPhotos
     ? stepsData.map(s => s.src).filter(isSafeRasterDataUrl).slice(0, 10)
