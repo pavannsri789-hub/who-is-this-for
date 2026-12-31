@@ -1826,7 +1826,57 @@ function setAuthModalOpen(open) {
   }
 }
 
+const SB_USER_TOKEN_KEY = "sb_user_access_token";
+
+function getSbUserToken() {
+  try {
+    return window.sessionStorage.getItem(SB_USER_TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function setSbUserToken(token) {
+  try {
+    if (token) window.sessionStorage.setItem(SB_USER_TOKEN_KEY, token);
+    else window.sessionStorage.removeItem(SB_USER_TOKEN_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 async function fetchAuthMe() {
+  const cfg = window.SUPABASE_CONFIG;
+  if (cfg && cfg.url && cfg.publishableKey) {
+    const token = getSbUserToken();
+    if (!token) {
+      currentAuthUser = null;
+      updateAuthUI();
+      return;
+    }
+    try {
+      const res = await fetch(`${cfg.url}/auth/v1/user`, {
+        headers: { apikey: cfg.publishableKey, Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) {
+        setSbUserToken("");
+        currentAuthUser = null;
+        updateAuthUI();
+        return;
+      }
+      const user = await res.json();
+      currentAuthUser = {
+        id: user.id,
+        identifier: user.email || user.phone || "User",
+        displayName: (user.user_metadata && user.user_metadata.display_name) || (user.email ? user.email.split("@")[0] : "User")
+      };
+      updateAuthUI();
+      return;
+    } catch {
+      return;
+    }
+  }
+
   try {
     const res = await fetch("/api/auth/me", { credentials: "same-origin" });
     if (!res.ok) return;
@@ -1851,9 +1901,9 @@ if (authTabRegister) authTabRegister.addEventListener("click", () => setAuthMode
 if (authForm) {
   authForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const identifier = (authIdentifier && authIdentifier.value.trim()) || "";
+    const identifier = stripControlChars(authIdentifier && authIdentifier.value, 120);
     const password = (authPassword && authPassword.value) || "";
-    const displayName = (authDisplayName && authDisplayName.value.trim()) || "";
+    const displayName = stripControlChars(authDisplayName && authDisplayName.value, 40);
 
     if (!identifier) {
       setAuthStatus(authStatusMsg, "Please enter your email or phone number.", "error");
@@ -1864,13 +1914,62 @@ if (authForm) {
       return;
     }
 
+    if (authSubmitBtn) authSubmitBtn.disabled = true;
+    setAuthStatus(authStatusMsg, authMode === "register" ? "Creating account..." : "Signing in...");
+
+    const cfg = window.SUPABASE_CONFIG;
+    if (cfg && cfg.url && cfg.publishableKey) {
+      try {
+        const isEmail = identifier.includes("@");
+        if (!isEmail) {
+          setAuthStatus(authStatusMsg, "Please enter a valid email address for live cloud login.", "error");
+          return;
+        }
+        const url = authMode === "register"
+          ? `${cfg.url}/auth/v1/signup`
+          : `${cfg.url}/auth/v1/token?grant_type=password`;
+        const body = authMode === "register"
+          ? { email: identifier, password, data: { display_name: displayName || identifier.split("@")[0] } }
+          : { email: identifier, password };
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { apikey: cfg.publishableKey, "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setAuthStatus(authStatusMsg, data.error_description || data.msg || data.error || `Failed (HTTP ${res.status})`, "error");
+          return;
+        }
+        if (authMode === "register" && !data.access_token) {
+          setAuthStatus(authStatusMsg, "Account created! Please check your email to confirm, then sign in.", "ok");
+          return;
+        }
+        setSbUserToken(data.access_token || "");
+        const u = data.user || {};
+        currentAuthUser = {
+          id: u.id,
+          identifier: u.email || identifier,
+          displayName: (u.user_metadata && u.user_metadata.display_name) || displayName || identifier.split("@")[0]
+        };
+        if (authPassword) authPassword.value = "";
+        updateAuthUI();
+        setAuthStatus(authAccountStatusMsg, authMode === "register" ? "Account created & signed in." : "Signed in successfully.", "ok");
+        window.setTimeout(() => setAuthModalOpen(false), 650);
+        return;
+      } catch {
+        setAuthStatus(authStatusMsg, "Could not reach Supabase Auth. Please try again.", "error");
+        return;
+      } finally {
+        if (authSubmitBtn) authSubmitBtn.disabled = false;
+      }
+    }
+
     const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
     const payload = authMode === "register"
       ? { identifier, password, displayName }
       : { identifier, password };
-
-    if (authSubmitBtn) authSubmitBtn.disabled = true;
-    setAuthStatus(authStatusMsg, authMode === "register" ? "Creating account..." : "Signing in...");
 
     try {
       const res = await fetch(endpoint, {
@@ -1902,6 +2001,27 @@ if (authLogoutBtn) {
   authLogoutBtn.addEventListener("click", async () => {
     authLogoutBtn.disabled = true;
     setAuthStatus(authAccountStatusMsg, "Signing out...");
+    const cfg = window.SUPABASE_CONFIG;
+    if (cfg && cfg.url && cfg.publishableKey) {
+      const token = getSbUserToken();
+      if (token) {
+        fetch(`${cfg.url}/auth/v1/logout`, {
+          method: "POST",
+          headers: { apikey: cfg.publishableKey, Authorization: `Bearer ${token}` }
+        }).catch(() => {});
+      }
+      setSbUserToken("");
+      currentAuthUser = null;
+      if (authIdentifier) authIdentifier.value = "";
+      if (authPassword) authPassword.value = "";
+      if (authDisplayName) authDisplayName.value = "";
+      setAuthMode("login");
+      updateAuthUI();
+      setAuthStatus(authStatusMsg, "You have been signed out.", "ok");
+      authLogoutBtn.disabled = false;
+      return;
+    }
+
     try {
       const res = await fetch("/api/auth/logout", {
         method: "POST",

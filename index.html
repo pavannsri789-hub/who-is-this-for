@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
   <!-- Ambient Stardust & Glow Canvas -->
@@ -301,7 +301,7 @@
           <button type="submit" id="authSubmitBtn" class="btn-primary auth-submit-btn">Sign In</button>
         </form>
 
-        <p class="auth-note">Local account auth (OTP requires SMS/Email gateway in production).</p>
+        <p class="auth-note">Powered by Supabase Auth. Regular accounts cannot view other users' data — only the site admin can review consented submissions.</p>
       </div>
 
       <div id="authAccountView" hidden>
@@ -314,12 +314,12 @@
         </div>
         <p class="auth-status" id="authAccountStatusMsg" role="status" aria-live="polite"></p>
         <button type="button" id="authLogoutBtn" class="btn-ghost auth-submit-btn">Log Out</button>
-        <p class="auth-note">Local account auth (OTP requires SMS/Email gateway in production).</p>
+        <p class="auth-note">Powered by Supabase Auth. Regular accounts cannot view other users' data — only the site admin can review consented submissions.</p>
       </div>
     </div>
   </div>
 
   <script src="supabase-config.js?v=1"></script>
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=12"></script>
 </body>
 </html>
