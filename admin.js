@@ -193,7 +193,15 @@ async function loadSubmissions() {
     return;
   }
 
-  for (const item of rows) {
+  const signedResults = await Promise.all(
+    rows.map(item =>
+      Array.isArray(item.photo_paths) && item.photo_paths.length
+        ? Promise.all(item.photo_paths.map(p => getSignedPhotoUrl(p, token)))
+        : Promise.resolve([])
+    )
+  );
+
+  rows.forEach((item, rowIdx) => {
     const card = document.createElement("article");
     card.className = "sub-card";
 
@@ -230,11 +238,11 @@ async function loadSubmissions() {
     card.appendChild(top);
     card.appendChild(badges);
 
-    if (Array.isArray(item.photo_paths) && item.photo_paths.length) {
+    const signedUrls = signedResults[rowIdx] || [];
+    if (signedUrls.some(Boolean)) {
       const strip = document.createElement("div");
       strip.className = "photo-strip";
-      for (let idx = 0; idx < item.photo_paths.length; idx++) {
-        const signed = await getSignedPhotoUrl(item.photo_paths[idx], token);
+      signedUrls.forEach((signed, idx) => {
         if (signed) {
           const img = document.createElement("img");
           img.src = signed;
@@ -242,7 +250,7 @@ async function loadSubmissions() {
           img.loading = "lazy";
           strip.appendChild(img);
         }
-      }
+      });
       card.appendChild(strip);
     }
 
@@ -285,7 +293,7 @@ async function loadSubmissions() {
     card.appendChild(delBtn);
 
     submissionsGrid.appendChild(card);
-  }
+  });
 }
 
 checkSession();

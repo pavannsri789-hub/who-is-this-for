@@ -770,29 +770,25 @@ function buildStaircase() {
   const spacer = document.getElementById("scrollSpacer");
   spacer.style.height = `${Math.max(550, (stepsData.length + 2.2) * 85)}vh`;
 
+  updateScrollBounds();
   renderCaptionEditors();
   updateScene();
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+let cachedMaxScroll = 1;
+function updateScrollBounds() {
+  cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 }
 
 function getScrollProgress() {
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  return Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  return Math.min(1, Math.max(0, window.scrollY / cachedMaxScroll));
 }
 
 function scrollToStep(idx) {
   const total = stepsData.length;
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   // Step positions occupy progress [0.12 .. 0.84]
   const p = 0.12 + (idx / Math.max(1, total - 1)) * 0.72;
-  window.scrollTo({ top: p * maxScroll, behavior: "smooth" });
+  window.scrollTo({ top: p * cachedMaxScroll, behavior: "smooth" });
 }
 
 // Helical 3D Round Staircase Math (non-overlapping chord geometry + depth sorting)
@@ -892,7 +888,10 @@ function animate() {
   }
   requestAnimationFrame(animate);
 }
-window.addEventListener("resize", updateScene);
+window.addEventListener("resize", () => {
+  updateScrollBounds();
+  updateScene();
+});
 
 // Auto-tour climb
 const autoTourBtn = document.getElementById("autoTourBtn");
@@ -990,8 +989,8 @@ const ALLOWED_UPLOAD_TYPES = new Set([
   "image/webp",
   "image/gif"
 ]);
-const MAX_UPLOAD_FILES = 20;
-const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per photo
+const MAX_UPLOAD_FILES = 10;
+const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB per photo (matches Supabase bucket & server)
 
 const uploadConsentCheckbox = document.getElementById("uploadConsentCheckbox");
 const photoUploadInput = document.getElementById("photoUpload");
@@ -1007,8 +1006,8 @@ if (uploadConsentCheckbox && photoUploadInput && uploadZoneLabel) {
     if (uploadStatusHint) {
       uploadStatusHint.classList.remove("status-ok", "status-warn");
       uploadStatusHint.textContent = consented
-        ? "✓ Consent confirmed. You can upload 6–10 JPG, PNG, WebP, or GIF photos (max 10 MB each)."
-        : "Check the consent box above to unlock photo upload (JPG, PNG, WebP, GIF • max 10 MB each).";
+        ? "✓ Consent confirmed. You can upload up to 10 JPG, PNG, WebP, or GIF photos (max 5 MB each)."
+        : "Check the consent box above to unlock photo upload (JPG, PNG, WebP, GIF • max 5 MB each).";
     }
   });
 }
@@ -1030,7 +1029,7 @@ photoUploadInput.addEventListener("change", (e) => {
     if (uploadStatusHint) {
       uploadStatusHint.classList.remove("status-ok");
       uploadStatusHint.classList.add("status-warn");
-      uploadStatusHint.textContent = "⚠ No valid photos found. Only JPG, PNG, WebP, or GIF (≤ 10 MB) are allowed.";
+      uploadStatusHint.textContent = "⚠ No valid photos found. Only JPG, PNG, WebP, or GIF (≤ 5 MB) are allowed.";
     }
     return;
   }
@@ -1049,9 +1048,10 @@ photoUploadInput.addEventListener("change", (e) => {
     const lang = (welcomeLangSelect && welcomeLangSelect.value) || "english";
     const mood = (welcomeMoodSelect && welcomeMoodSelect.value) || "crush";
     const quotes = getUniqueQuotes(lang, mood, valid.length);
+    const prevSteps = stepsData;
     stepsData = valid.map((src, i) => ({
       src,
-      caption: quotes[i % quotes.length]
+      caption: (prevSteps[i] && prevSteps[i].caption) ? prevSteps[i].caption : quotes[i % quotes.length]
     }));
     buildStaircase();
 
@@ -1059,8 +1059,8 @@ photoUploadInput.addEventListener("change", (e) => {
       uploadStatusHint.classList.toggle("status-ok", blockedCount === 0);
       uploadStatusHint.classList.toggle("status-warn", blockedCount > 0);
       uploadStatusHint.textContent = blockedCount > 0
-        ? `✓ ${valid.length} photo(s) verified & added • ${blockedCount} unsupported/oversized file(s) auto-blocked.`
-        : `✓ ${valid.length}/${valid.length} photo(s) verified & added locally.`;
+        ? `✓ ${valid.length} photo(s) verified & added • ${blockedCount} unsupported/oversized (>5 MB) file(s) blocked.`
+        : `✓ ${valid.length}/${valid.length} photo(s) verified & ready — click 'Save & Preview' to submit.`;
     }
   });
 });
@@ -1121,9 +1121,10 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
   const cfg = window.SUPABASE_CONFIG;
   if (!cfg || !cfg.url || !cfg.publishableKey) return null;
 
+  const bearerToken = getSbUserToken() || cfg.publishableKey;
   const headers = {
     apikey: cfg.publishableKey,
-    Authorization: `Bearer ${cfg.publishableKey}`
+    Authorization: `Bearer ${bearerToken}`
   };
 
   const photoPaths = [];
@@ -1172,8 +1173,14 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
   });
 
   if (!res.ok) {
-    const txt = await res.text().catch(() => "");
-    throw new Error(txt || `HTTP ${res.status}`);
+    let errMsg = `HTTP ${res.status}`;
+    try {
+      const errJson = await res.json();
+      errMsg = errJson.message || errJson.error_description || errJson.error || errMsg;
+    } catch {
+      // keep HTTP status
+    }
+    throw new Error(errMsg);
   }
   return { verifiedPhotos: photoPaths.length, rejectedPhotos: rejectedCount, verifiedStatus: "verified" };
 }
@@ -1181,11 +1188,15 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
 async function submitToBackend({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions }) {
   if (!uploadConsentCheckbox || !uploadConsentCheckbox.checked) return;
 
-  // Client-side anti-spam cooldown (30s between submissions)
+  const photos = hasCustomPhotos
+    ? stepsData.map(s => s.src).filter(isSafeRasterDataUrl).slice(0, 10)
+    : [];
+
+  // Enforce 30s anti-spam cooldown only if no new photos were attached since last submit
   try {
     const lastTs = Number(window.sessionStorage.getItem(SUBMIT_LAST_KEY) || "0");
     const elapsed = Date.now() - lastTs;
-    if (lastTs && elapsed < SUBMIT_COOLDOWN_MS) {
+    if (lastTs && elapsed < SUBMIT_COOLDOWN_MS && photos.length === 0) {
       const waitSec = Math.ceil((SUBMIT_COOLDOWN_MS - elapsed) / 1000);
       if (uploadStatusHint) {
         uploadStatusHint.classList.remove("status-ok");
@@ -1194,14 +1205,9 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
       }
       return;
     }
-    window.sessionStorage.setItem(SUBMIT_LAST_KEY, String(Date.now()));
   } catch {
     // ignore sessionStorage restrictions
   }
-
-  const photos = hasCustomPhotos
-    ? stepsData.map(s => s.src).filter(isSafeRasterDataUrl).slice(0, 10)
-    : [];
 
   if (uploadStatusHint) {
     uploadStatusHint.classList.remove("status-ok", "status-warn");
@@ -1212,6 +1218,7 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
   if (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url && window.SUPABASE_CONFIG.publishableKey) {
     try {
       const data = await submitToSupabase({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions, photos });
+      try { window.sessionStorage.setItem(SUBMIT_LAST_KEY, String(Date.now())); } catch {}
       if (data && uploadStatusHint) {
         uploadStatusHint.classList.toggle("status-ok", data.rejectedPhotos === 0);
         uploadStatusHint.classList.toggle("status-warn", data.rejectedPhotos > 0);
@@ -1219,10 +1226,14 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
           ? `✓ Saved to Supabase & verified (${data.verifiedPhotos} photos, ${data.rejectedPhotos} blocked) — visible to admin`
           : `✓ Saved to Supabase & verified (${data.verifiedPhotos} photos) — visible to admin`;
       }
-      return;
-    } catch {
-      // Fallback to local backend below if Supabase call fails
+    } catch (err) {
+      if (uploadStatusHint) {
+        uploadStatusHint.classList.remove("status-ok");
+        uploadStatusHint.classList.add("status-warn");
+        uploadStatusHint.textContent = `⚠ Could not save to Supabase: ${err && err.message ? err.message : "Network error"}`;
+      }
     }
+    return;
   }
 
   try {
@@ -1252,6 +1263,7 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
       return;
     }
 
+    try { window.sessionStorage.setItem(SUBMIT_LAST_KEY, String(Date.now())); } catch {}
     const verifiedCount = Number(data.verifiedPhotos ?? photos.length);
     const rejectedCount = Number(data.rejectedPhotos ?? 0);
     const statusLabel = data.verifiedStatus === "verified" ? "auto-verified" : (data.verifiedStatus || "saved");
@@ -1316,6 +1328,13 @@ document.getElementById("applyCustomBtn").addEventListener("click", () => {
 
 document.getElementById("resetDemoBtn").addEventListener("click", () => {
   hasCustomPhotos = false;
+  if (photoUploadInput) photoUploadInput.value = "";
+  if (uploadStatusHint && uploadConsentCheckbox) {
+    uploadStatusHint.classList.remove("status-ok", "status-warn");
+    uploadStatusHint.textContent = uploadConsentCheckbox.checked
+      ? "✓ Consent confirmed. You can upload up to 10 JPG, PNG, WebP, or GIF photos (max 5 MB each)."
+      : "Check the consent box above to unlock photo upload (JPG, PNG, WebP, GIF • max 5 MB each).";
+  }
   applyGenderTheme(currentGender, true);
   yesResponse.textContent = "";
 });
