@@ -1,7 +1,7 @@
 # Who Is This For — 3D Spiral Memory Staircase
 
 > **Created by Pavan**  
-> Live App: **https://who-is-this-for.vercel.app** · Owner Admin: **https://who-is-this-for.vercel.app/admin.html**
+> Live App: **https://whoisthisfor.vercel.app** · Owner Admin: **https://whoisthisfor.vercel.app/admin**
 
 An interactive 3D helical/round memory staircase web app where you can personalize a romantic or heartfelt surprise with photos, multilingual non-repetitive quotes, and an explicit consent-gated moderation workflow powered by **Supabase** & **Vercel**.
 

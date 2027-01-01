@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /admin.html
 
-Sitemap: https://who-is-this-for.vercel.app/sitemap.xml
+Sitemap: https://whoisthisfor.vercel.app/sitemap.xml

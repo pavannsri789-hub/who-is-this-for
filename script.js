@@ -3402,14 +3402,14 @@ function generateStoryPosterPng() {
   ctx.fillText("🔗 TAP LINK STICKER TO MAKE YOURS", 540, 1564);
   ctx.fillStyle = softHex;
   ctx.font = "500 28px sans-serif";
-  ctx.fillText("who-is-this-for.vercel.app", 540, 1616);
+  ctx.fillText("whoisthisfor.vercel.app", 540, 1616);
 
   ctx.fillStyle = mutedInk;
   ctx.font = "italic 28px Georgia, serif";
   ctx.fillText("Created by Pavan", 540, 1805);
 
   const link = document.createElement("a");
-  link.download = "who-is-this-for-story.png";
+  link.download = "whoisthisfor-story.png";
   link.href = canvas.toDataURL("image/png");
   link.click();
 }
