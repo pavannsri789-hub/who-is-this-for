@@ -1731,6 +1731,186 @@ function generateReceiptToken() {
   return generateRandomToken(24);
 }
 
+const MAX_VOICE_BYTES = 3 * 1024 * 1024; // 3 MB
+const MAX_VOICE_SECONDS = 45;
+const VOICE_BUCKET = "consented-voice-notes";
+const voiceRecordBtn = document.getElementById("voiceRecordBtn");
+const voiceClearBtn = document.getElementById("voiceClearBtn");
+const voiceTimerEl = document.getElementById("voiceTimer");
+const voicePreviewAudio = document.getElementById("voicePreviewAudio");
+const voiceStatusHint = document.getElementById("voiceStatusHint");
+const finaleVoiceWrap = document.getElementById("finaleVoiceWrap");
+const finaleVoiceAudio = document.getElementById("finaleVoiceAudio");
+
+let mediaRecorder = null;
+let micStream = null;
+let voiceChunks = [];
+let pendingVoiceBlob = null;
+let pendingVoiceMime = "";
+let pendingVoiceExt = "webm";
+let voicePreviewUrl = "";
+let voiceRecInterval = null;
+let voiceRecStart = 0;
+
+function formatVoiceTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function setVoiceStatus(msg, kind = "") {
+  if (!voiceStatusHint) return;
+  voiceStatusHint.classList.remove("status-ok", "status-warn");
+  if (kind === "ok") voiceStatusHint.classList.add("status-ok");
+  if (kind === "warn") voiceStatusHint.classList.add("status-warn");
+  voiceStatusHint.textContent = msg;
+}
+
+function applyFinaleVoicePreview(url) {
+  if (!finaleVoiceWrap || !finaleVoiceAudio) return;
+  if (url) {
+    finaleVoiceAudio.src = url;
+    finaleVoiceWrap.hidden = false;
+  } else {
+    finaleVoiceAudio.pause();
+    finaleVoiceAudio.removeAttribute("src");
+    finaleVoiceAudio.load();
+    finaleVoiceWrap.hidden = true;
+  }
+}
+
+function clearRecordedVoice() {
+  if (mediaRecorder && mediaRecorder.state !== "inactive") {
+    try { mediaRecorder.stop(); } catch {}
+  }
+  pendingVoiceBlob = null;
+  pendingVoiceMime = "";
+  voiceChunks = [];
+  if (voicePreviewUrl) {
+    URL.revokeObjectURL(voicePreviewUrl);
+    voicePreviewUrl = "";
+  }
+  if (voicePreviewAudio) {
+    voicePreviewAudio.pause();
+    voicePreviewAudio.removeAttribute("src");
+    voicePreviewAudio.hidden = true;
+  }
+  if (!activeSharedSlug) applyFinaleVoicePreview("");
+  if (voiceClearBtn) voiceClearBtn.hidden = true;
+  if (voiceTimerEl) voiceTimerEl.textContent = `0:00 / 0:${MAX_VOICE_SECONDS}`;
+  setVoiceStatus("Record in your own voice (max 45s, 3 MB). Tick the consent box above to save it in your shared link.");
+}
+
+function stopVoiceRecording() {
+  if (voiceRecInterval) {
+    clearInterval(voiceRecInterval);
+    voiceRecInterval = null;
+  }
+  if (mediaRecorder && mediaRecorder.state !== "inactive") {
+    try { mediaRecorder.stop(); } catch {}
+  }
+  if (micStream) {
+    micStream.getTracks().forEach(t => t.stop());
+    micStream = null;
+  }
+  if (voiceRecordBtn) {
+    voiceRecordBtn.classList.remove("is-recording");
+    voiceRecordBtn.textContent = pendingVoiceBlob ? "🎙 Re-record" : "🎙 Record Voice";
+  }
+}
+
+function pickSupportedAudioMime() {
+  if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+  return candidates.find(t => MediaRecorder.isTypeSupported(t)) || "";
+}
+
+if (voiceRecordBtn) {
+  voiceRecordBtn.addEventListener("click", async () => {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      stopVoiceRecording();
+      return;
+    }
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      setVoiceStatus("Voice recording needs HTTPS (or localhost) and a modern browser with microphone support.", "warn");
+      return;
+    }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      setVoiceStatus("Microphone permission denied — allow mic access in your browser bar and try again.", "warn");
+      return;
+    }
+    const chosenMime = pickSupportedAudioMime();
+    try {
+      mediaRecorder = chosenMime
+        ? new MediaRecorder(micStream, { mimeType: chosenMime, audioBitsPerSecond: 64000 })
+        : new MediaRecorder(micStream);
+    } catch {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+      setVoiceStatus("Could not start recorder on this browser.", "warn");
+      return;
+    }
+    voiceChunks = [];
+    mediaRecorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) voiceChunks.push(ev.data);
+    };
+    mediaRecorder.onstop = () => {
+      const rawType = (mediaRecorder && mediaRecorder.mimeType) || chosenMime || "audio/webm";
+      const baseMime = rawType.split(";")[0].trim().toLowerCase() || "audio/webm";
+      const blob = new Blob(voiceChunks, { type: baseMime });
+      if (blob.size < 300) {
+        setVoiceStatus("Recording too short — tap Record Voice and speak for a second or more.", "warn");
+        return;
+      }
+      if (blob.size > MAX_VOICE_BYTES) {
+        setVoiceStatus("Recording exceeded 3 MB — please record a shorter note (under 45s).", "warn");
+        return;
+      }
+      pendingVoiceBlob = blob;
+      pendingVoiceMime = baseMime;
+      pendingVoiceExt = baseMime.includes("mp4") ? "m4a" : baseMime.includes("ogg") ? "ogg" : baseMime.includes("mpeg") ? "mp3" : "webm";
+      if (voicePreviewUrl) URL.revokeObjectURL(voicePreviewUrl);
+      voicePreviewUrl = URL.createObjectURL(blob);
+      if (voicePreviewAudio) {
+        voicePreviewAudio.src = voicePreviewUrl;
+        voicePreviewAudio.hidden = false;
+      }
+      applyFinaleVoicePreview(voicePreviewUrl);
+      if (voiceClearBtn) voiceClearBtn.hidden = false;
+      if (voiceRecordBtn) {
+        voiceRecordBtn.classList.remove("is-recording");
+        voiceRecordBtn.textContent = "🎙 Re-record";
+      }
+      const durSec = Math.min(MAX_VOICE_SECONDS, (Date.now() - voiceRecStart) / 1000);
+      if (voiceTimerEl) voiceTimerEl.textContent = `${formatVoiceTime(durSec)} / 0:${MAX_VOICE_SECONDS}`;
+      setVoiceStatus("✓ Voice note ready! Tick Consent above and Save/Share to include it in your link.", "ok");
+    };
+    voiceRecStart = Date.now();
+    mediaRecorder.start(250);
+    voiceRecordBtn.classList.add("is-recording");
+    voiceRecordBtn.textContent = "⏹ Stop";
+    setVoiceStatus("Recording... tap Stop when done (auto-stops at 45s).");
+    if (voiceTimerEl) voiceTimerEl.textContent = `0:00 / 0:${MAX_VOICE_SECONDS}`;
+    voiceRecInterval = setInterval(() => {
+      const elapsed = (Date.now() - voiceRecStart) / 1000;
+      if (voiceTimerEl) voiceTimerEl.textContent = `${formatVoiceTime(elapsed)} / 0:${MAX_VOICE_SECONDS}`;
+      if (elapsed >= MAX_VOICE_SECONDS) stopVoiceRecording();
+    }, 250);
+  });
+}
+
+if (voiceClearBtn) {
+  voiceClearBtn.addEventListener("click", clearRecordedVoice);
+}
+
+if (finaleVoiceAudio) {
+  finaleVoiceAudio.addEventListener("play", () => {
+    const bgAudio = document.querySelector("#musicFrameWrap audio");
+    if (bgAudio && !bgAudio.paused) bgAudio.pause();
+  });
+}
+
 function getCurrentShareSignature() {
   const song = (inputSongUrl && inputSongUrl.value) || (welcomeSongInput && welcomeSongInput.value) || "";
   return JSON.stringify([
@@ -1741,7 +1921,8 @@ function getCurrentShareSignature() {
     finaleTitle.textContent,
     finaleMessage.textContent,
     stepsData.map(s => [s.caption, (s.src || "").slice(0, 64)]),
-    song
+    song,
+    pendingVoiceBlob ? pendingVoiceBlob.size : 0
   ]);
 }
 
@@ -1777,6 +1958,21 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
     else rejectedCount++;
   }
 
+  let voiceNotePath = null;
+  if (pendingVoiceBlob && pendingVoiceBlob.size > 0 && pendingVoiceBlob.size <= MAX_VOICE_BYTES) {
+    const vRand = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const vPath = `${vRand}.${pendingVoiceExt || "webm"}`;
+    const vRes = await fetch(`${cfg.url}/storage/v1/object/${VOICE_BUCKET}/${vPath}`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": pendingVoiceMime || "audio/webm" },
+      body: pendingVoiceBlob
+    });
+    if (vRes.ok) voiceNotePath = vPath;
+    else setVoiceStatus("⚠ Voice note upload failed (link saved without audio).", "warn");
+  }
+
   const baseSlug = generateShareSlug(name);
   const slugCandidates = [
     baseSlug,
@@ -1804,7 +2000,8 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
     verified_status: "verified",
     sender_receipt_token: receiptToken,
     song_url: stripControlChars(songUrl || "", 240) || null,
-    ui_theme: currentUiTheme
+    ui_theme: currentUiTheme,
+    voice_note_path: voiceNotePath
   };
 
   let shareSlug = baseSlug;
@@ -1857,7 +2054,7 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
   try {
     const lastTs = Number(window.sessionStorage.getItem(SUBMIT_LAST_KEY) || "0");
     const elapsed = Date.now() - lastTs;
-    if (lastTs && elapsed < SUBMIT_COOLDOWN_MS && photos.length === 0) {
+    if (lastTs && elapsed < SUBMIT_COOLDOWN_MS && photos.length === 0 && !pendingVoiceBlob) {
       const waitSec = Math.ceil((SUBMIT_COOLDOWN_MS - elapsed) / 1000);
       if (uploadStatusHint) {
         uploadStatusHint.classList.remove("status-ok");
@@ -1999,6 +2196,7 @@ document.getElementById("applyCustomBtn").addEventListener("click", () => {
 
 document.getElementById("resetDemoBtn").addEventListener("click", () => {
   hasCustomPhotos = false;
+  clearRecordedVoice();
   if (photoUploadInput) photoUploadInput.value = "";
   if (uploadStatusHint && uploadConsentCheckbox) {
     uploadStatusHint.classList.remove("status-ok", "status-warn");
@@ -3517,6 +3715,10 @@ function applySharedPayload(data, slug = "") {
     if (welcomeSongInput) welcomeSongInput.value = sharedSong;
     applySongEmbed(sharedSong);
   }
+  const sharedVoice = typeof data.voiceNoteUrl === "string" && /^https:\/\/vwizynlvwyfcpaejdmgl\.supabase\.co\//.test(data.voiceNoteUrl)
+    ? data.voiceNoteUrl
+    : "";
+  applyFinaleVoicePreview(sharedVoice);
   welcomeScreen.classList.add("hidden");
   document.body.classList.remove("welcome-locked");
   yesResponse.textContent = "";

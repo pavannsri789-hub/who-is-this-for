@@ -1968,3 +1968,76 @@ body.theme-male .auth-notify-banner {
   font-size: 11px;
   line-height: 1.45;
 }
+
+
+/* Voice Note Recorder (Customize drawer) & Finale Voice Player */
+.voice-recorder-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.voice-rec-btn {
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.voice-rec-btn.is-recording {
+  border-color: rgba(255, 92, 114, 0.85);
+  color: #ff94a4;
+  animation: voiceRecPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes voiceRecPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 92, 114, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 92, 114, 0); }
+}
+
+.voice-clear-btn {
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.voice-timer {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+
+.voice-preview-audio {
+  width: 100%;
+  height: 36px;
+  margin-top: 8px;
+  border-radius: 10px;
+}
+
+.finale-voice-wrap {
+  margin: 14px auto 12px;
+  padding: 10px 12px;
+  max-width: 340px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.finale-voice-wrap[hidden] {
+  display: none;
+}
+
+.finale-voice-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.86;
+}
+
+#finaleVoiceAudio {
+  width: 100%;
+  height: 36px;
+}

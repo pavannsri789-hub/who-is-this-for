@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vwizynlvwyfcpaejdmgl.supabase.co; media-src 'self' blob: data:; connect-src 'self' https://vwizynlvwyfcpaejdmgl.supabase.co; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vwizynlvwyfcpaejdmgl.supabase.co; media-src 'self' blob: data: https://vwizynlvwyfcpaejdmgl.supabase.co; connect-src 'self' https://vwizynlvwyfcpaejdmgl.supabase.co; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Who Is This For — 3D Spiral Memory Staircase</title>
   <meta name="description" content="Who Is This For by Pavan — create a custom 3D spiral memory staircase for your crush with 8 themes, Hinglish &amp; Tenglish quotes, Spotify/YouTube songs, and a short shareable link." />
   <meta name="keywords" content="Who Is This For, 3D spiral staircase crush website, crush confession link, memory staircase, custom love link, Tenglish love quotes, Hinglish love quotes, Pavan" />
@@ -80,7 +80,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=24" />
+  <link rel="stylesheet" href="/style.css?v=25" />
   <link rel="stylesheet" href="/themes.css?v=23" />
   <link rel="stylesheet" href="/themes-extra.css?v=23" />
 </head>
@@ -300,6 +300,10 @@
         <p id="finaleMessage">
           You make ordinary days feel warm and unforgettable. I built this tiny staircase just so you'd know how special you are to me. Would you go out for coffee with me sometime?
         </p>
+        <div class="finale-voice-wrap" id="finaleVoiceWrap" hidden>
+          <span class="finale-voice-label">🎙 A voice note for you</span>
+          <audio id="finaleVoiceAudio" controls preload="metadata"></audio>
+        </div>
         <input type="text" id="recipientNoteInput" class="recipient-note-input" placeholder="Add a quick reply note for them (optional)..." maxlength="160" hidden />
         <div class="finale-actions">
           <button id="yesBtn" class="btn-primary">Yes, let's go! ✨</button>
@@ -419,7 +423,7 @@
         <span>Upload Photos (replaces staircase cards)</span>
         <label class="consent-box" for="uploadConsentCheckbox">
           <input type="checkbox" id="uploadConsentCheckbox" />
-          <span>I confirm I have permission to use these photos, they contain <strong>no nude, explicit, or inappropriate content</strong>, and I consent to saving them so the site admin can review &amp; moderate submissions.</span>
+          <span>I confirm I have permission to use these photos &amp; optional voice note, they contain <strong>no nude, explicit, or inappropriate content</strong>, and I consent to saving them so the site admin can review &amp; moderate submissions.</span>
         </label>
         <label class="upload-zone is-disabled" for="photoUpload" id="uploadZoneLabel" aria-disabled="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -427,6 +431,17 @@
           <input type="file" id="photoUpload" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden disabled />
         </label>
         <p class="hint" id="uploadStatusHint">Check the consent box above to unlock photo upload (JPG, PNG, WebP, GIF • max 5 MB each).</p>
+      </div>
+
+      <div class="field">
+        <span>Secret Voice Note (optional, plays at top of stairs)</span>
+        <div class="voice-recorder-row">
+          <button type="button" id="voiceRecordBtn" class="btn-ghost voice-rec-btn">🎙 Record Voice</button>
+          <button type="button" id="voiceClearBtn" class="btn-ghost voice-clear-btn" hidden>Remove</button>
+          <span class="voice-timer" id="voiceTimer">0:00 / 0:45</span>
+        </div>
+        <audio id="voicePreviewAudio" class="voice-preview-audio" controls hidden></audio>
+        <p class="hint" id="voiceStatusHint">Record in your own voice (max 45s, 3 MB). Tick the consent box above to save it in your shared link.</p>
       </div>
 
       <div class="field">
@@ -579,6 +594,6 @@
   </div>
 
   <script src="/supabase-config.js?v=1"></script>
-  <script src="/script.js?v=23"></script>
+  <script src="/script.js?v=25"></script>
 </body>
 </html>
