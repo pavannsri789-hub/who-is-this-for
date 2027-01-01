@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=19" />
+  <link rel="stylesheet" href="style.css?v=20" />
 </head>
 <body>
   <!-- Ambient Stardust & Glow Canvas -->
@@ -186,6 +186,7 @@
         <input type="text" id="recipientNoteInput" class="recipient-note-input" placeholder="Add a quick reply note for them (optional)..." maxlength="160" hidden />
         <div class="finale-actions">
           <button id="yesBtn" class="btn-primary">Yes, let's go! ✨</button>
+          <button id="noBtn" class="btn-ghost btn-no" type="button" hidden>Maybe later</button>
           <button id="replayBtn" class="btn-ghost">Climb again</button>
         </div>
         <p class="yes-response" id="yesResponse"></p>
@@ -218,6 +219,12 @@
 
   <!-- Subtle Creator Credit -->
   <div class="site-credit">Created by <span>Pavan</span></div>
+
+  <!-- Live In-App Reply Notification Toast -->
+  <div class="live-reply-toast" id="liveReplyToast" role="status" aria-live="polite" hidden>
+    <span id="liveReplyToastText"></span>
+    <button type="button" id="closeLiveToastBtn" class="icon-close toast-close" aria-label="Dismiss notification">✕</button>
+  </div>
 
   <!-- Confetti Canvas -->
   <canvas id="confettiCanvas"></canvas>
@@ -357,7 +364,10 @@
       <div class="share-reply-box" id="shareReplyBox" hidden>
         <div class="share-reply-top">
           <span>💌 Crush's Response</span>
-          <button type="button" id="checkReplyBtn" class="mini-pill-btn">↻ Check Reply</button>
+          <div class="share-reply-actions">
+            <button type="button" id="enableAlertsBtn" class="mini-pill-btn">🔔 Alerts</button>
+            <button type="button" id="checkReplyBtn" class="mini-pill-btn">↻ Check Reply</button>
+          </div>
         </div>
         <p class="share-reply-text" id="shareReplyText">Waiting for their response... ⏳</p>
       </div>
@@ -378,6 +388,12 @@
       <h3 id="authModalTitle" class="auth-modal-title">Sign In</h3>
 
       <div id="authFormView">
+        <div class="auth-notify-banner">
+          <strong>🔔 Yes / No Reply Alerts</strong>
+          <p>Jo email (ya local mode me phone number) aap yahan doge, uspe save hokar link track hota hai — jab aapki crush <strong>Yes</strong> ya <strong>No / Maybe later</strong> bolegi, aapko live in-app &amp; browser notification mil jayega (aur <strong>Share → Crush's Response</strong> &amp; <strong>History</strong> me hamesha dikhega).</p>
+          <span class="auth-notify-sub">Note: Automatic Email/SMS push tabhi chalta hai jab site owner Resend/Twilio gateway connect kare.</span>
+        </div>
+
         <div class="auth-tabs" role="tablist">
           <button type="button" class="auth-tab active" id="authTabLogin" role="tab" aria-selected="true">Sign In</button>
           <button type="button" class="auth-tab" id="authTabRegister" role="tab" aria-selected="false">Create Account</button>
@@ -423,6 +439,6 @@
   </div>
 
   <script src="supabase-config.js?v=1"></script>
-  <script src="script.js?v=19"></script>
+  <script src="script.js?v=20"></script>
 </body>
 </html>

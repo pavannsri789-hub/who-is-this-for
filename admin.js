@@ -229,7 +229,8 @@ async function loadSubmissions() {
       tags.push({ text: `by ${item.user_identifier}`, ok: false });
     }
     if (item.recipient_reply) {
-      tags.push({ text: `♥ Crush Replied: ${item.recipient_reply}`, ok: true });
+      const isYes = /^yes\b/i.test(String(item.recipient_reply).trim());
+      tags.push({ text: `${isYes ? "♥" : "•"} Crush Replied: ${item.recipient_reply}`, ok: isYes });
     }
     tags.forEach(t => {
       const b = document.createElement("span");

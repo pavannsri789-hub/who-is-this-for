@@ -939,17 +939,27 @@ document.getElementById("replayBtn").addEventListener("click", () => {
 });
 
 const recipientNoteInput = document.getElementById("recipientNoteInput");
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
 let activeSharedSlug = "";
 
-document.getElementById("yesBtn").addEventListener("click", async () => {
+async function sendRecipientReply(decision) {
+  const isYes = decision === "yes";
   const lang = (welcomeLangSelect && welcomeLangSelect.value) || "english";
   const defaultYes = (QUOTE_POOLS[lang] && QUOTE_POOLS[lang].yesResponse) || PRESETS[currentGender].yesResponse;
-  yesResponse.textContent = defaultYes;
-  launchConfetti();
+  const customNote = recipientNoteInput ? stripControlChars(recipientNoteInput.value, 160) : "";
+
+  if (isYes) {
+    yesResponse.textContent = defaultYes;
+    launchConfetti();
+  } else {
+    yesResponse.textContent = "Thanks for being honest! Your reply is noted.";
+  }
 
   if (activeSharedSlug && window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url) {
-    const customNote = recipientNoteInput ? stripControlChars(recipientNoteInput.value, 160) : "";
-    const replyPayload = customNote ? `Yes! "${customNote}"` : "Yes, let's go! ✨";
+    const replyPayload = isYes
+      ? (customNote ? `Yes! "${customNote}"` : "Yes, let's go! ✨")
+      : (customNote ? `No / Maybe later — "${customNote}"` : "No / Maybe later");
     try {
       const res = await fetch(`${window.SUPABASE_CONFIG.url}/functions/v1/share-reply`, {
         method: "POST",
@@ -960,14 +970,21 @@ document.getElementById("yesBtn").addEventListener("click", async () => {
         body: JSON.stringify({ slug: activeSharedSlug, replyText: replyPayload })
       });
       if (res.ok) {
-        yesResponse.textContent = `${defaultYes} (Sent to them ♥)`;
+        yesResponse.textContent = isYes
+          ? `${defaultYes} (Sent to them ♥)`
+          : "Thanks for replying — your response was sent to them.";
         if (recipientNoteInput) recipientNoteInput.disabled = true;
+        if (yesBtn) yesBtn.disabled = true;
+        if (noBtn) noBtn.disabled = true;
       }
     } catch {
-      // keep celebration smooth even offline
+      // keep smooth UX even offline
     }
   }
-});
+}
+
+if (yesBtn) yesBtn.addEventListener("click", () => sendRecipientReply("yes"));
+if (noBtn) noBtn.addEventListener("click", () => sendRecipientReply("no"));
 
 // Lightbox
 const lightbox = document.getElementById("lightbox");
@@ -1779,9 +1796,11 @@ function renderHistoryList() {
         const pill = document.createElement("div");
         pill.className = "history-reply-pill";
         if (data && data.replied) {
+          const isYesReply = /^yes\b/i.test(String(data.recipientReply || "").trim());
           const when = data.repliedAt ? ` • ${formatHistoryTime(new Date(data.repliedAt).getTime())}` : "";
-          pill.textContent = `♥ ${data.recipientReply}${when}`;
-          checkBtn.textContent = "♥ Yes!";
+          pill.classList.toggle("is-no", !isYesReply);
+          pill.textContent = `${isYesReply ? "♥" : "•"} ${data.recipientReply}${when}`;
+          checkBtn.textContent = isYesReply ? "♥ Yes!" : "Replied";
         } else {
           pill.textContent = "Waiting for their response... ⏳";
           checkBtn.textContent = "💌 Reply?";
@@ -2239,27 +2258,157 @@ const downloadStoryPosterBtn = document.getElementById("downloadStoryPosterBtn")
 const shareReplyBox = document.getElementById("shareReplyBox");
 const shareReplyText = document.getElementById("shareReplyText");
 const checkReplyBtn = document.getElementById("checkReplyBtn");
+const enableAlertsBtn = document.getElementById("enableAlertsBtn");
+const liveReplyToast = document.getElementById("liveReplyToast");
+const liveReplyToastText = document.getElementById("liveReplyToastText");
+const closeLiveToastBtn = document.getElementById("closeLiveToastBtn");
+
+const NOTIFIED_REPLIES_KEY = "staircase_notified_replies_v1";
+
+function loadNotifiedReplies() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(NOTIFIED_REPLIES_KEY) || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveNotifiedReplies(map) {
+  try {
+    window.localStorage.setItem(NOTIFIED_REPLIES_KEY, JSON.stringify(map));
+  } catch {
+    // ignore
+  }
+}
+
+function playNotificationChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    [523.25, 659.25].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.14 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.14);
+      osc.stop(now + idx * 0.14 + 0.38);
+    });
+  } catch {
+    // ignore autoplay restriction
+  }
+}
+
+function showLiveReplyToast(message, isYes) {
+  if (!liveReplyToast || !liveReplyToastText) return;
+  liveReplyToast.classList.toggle("is-no", !isYes);
+  liveReplyToastText.textContent = message;
+  liveReplyToast.hidden = false;
+  playNotificationChime();
+  if (isYes) launchConfetti();
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification("Who Is This For", { body: message });
+    } catch {
+      // ignore on restricted mobile webviews
+    }
+  }
+}
+
+if (closeLiveToastBtn && liveReplyToast) {
+  closeLiveToastBtn.addEventListener("click", () => {
+    liveReplyToast.hidden = true;
+  });
+}
+
+function syncAlertsBtnLabel() {
+  if (!enableAlertsBtn) return;
+  if (!("Notification" in window)) {
+    enableAlertsBtn.hidden = true;
+    return;
+  }
+  enableAlertsBtn.textContent = Notification.permission === "granted"
+    ? "🔔 Alerts On"
+    : (Notification.permission === "denied" ? "🔕 Blocked" : "🔔 Alerts");
+}
+
+if (enableAlertsBtn) {
+  syncAlertsBtnLabel();
+  enableAlertsBtn.addEventListener("click", async () => {
+    if (!("Notification" in window)) return;
+    try {
+      await Notification.requestPermission();
+    } catch {
+      // ignore
+    }
+    syncAlertsBtnLabel();
+  });
+}
+
+async function pollPendingReplies() {
+  if (activeSharedSlug) return; // recipient mode, not sender
+  const targets = [];
+  if (latestShareSlug && latestReceiptToken) {
+    targets.push({ slug: latestShareSlug, receipt: latestReceiptToken, name: inputName.value.trim() || "Your crush" });
+  }
+  loadHistory().forEach(item => {
+    if (item.shareSlug && item.receiptToken && !targets.some(t => t.slug === item.shareSlug)) {
+      targets.push({ slug: item.shareSlug, receipt: item.receiptToken, name: item.name || "Your crush" });
+    }
+  });
+  if (!targets.length) return;
+
+  const notified = loadNotifiedReplies();
+  for (const t of targets.slice(0, 5)) {
+    const data = await fetchReplyStatus(t.slug, t.receipt);
+    if (data && data.replied) {
+      const marker = `${data.recipientReply}|${data.repliedAt || ""}`;
+      if (notified[t.slug] !== marker) {
+        notified[t.slug] = marker;
+        saveNotifiedReplies(notified);
+        const isYes = /^yes\b/i.test(String(data.recipientReply || "").trim());
+        const msg = `${isYes ? "♥" : "💌"} ${data.name || t.name} replied: ${data.recipientReply}`;
+        showLiveReplyToast(msg, isYes);
+        if (shareModal && shareModal.classList.contains("open") && t.slug === latestShareSlug) {
+          refreshShareReplyBox();
+        }
+      }
+    }
+  }
+}
+
+window.setInterval(pollPendingReplies, 15000);
+window.setTimeout(pollPendingReplies, 3500);
 
 async function refreshShareReplyBox() {
   if (!shareReplyBox || !shareReplyText) return;
   if (!latestShareSlug || !latestReceiptToken) {
     shareReplyBox.hidden = false;
-    shareReplyText.classList.remove("is-yes");
-    shareReplyText.textContent = "Enable consent in Customize before sharing to track their 'Yes!' response right here.";
+    shareReplyText.classList.remove("is-yes", "is-no");
+    shareReplyText.textContent = "Enable consent in Customize before sharing to track their Yes / No response right here.";
     if (checkReplyBtn) checkReplyBtn.hidden = true;
     return;
   }
   if (checkReplyBtn) checkReplyBtn.hidden = false;
   shareReplyBox.hidden = false;
-  shareReplyText.classList.remove("is-yes");
+  shareReplyText.classList.remove("is-yes", "is-no");
   shareReplyText.textContent = "Checking for their response...";
   const data = await fetchReplyStatus(latestShareSlug, latestReceiptToken);
   if (data && data.replied) {
+    const isYesReply = /^yes\b/i.test(String(data.recipientReply || "").trim());
     const when = data.repliedAt ? ` (${new Date(data.repliedAt).toLocaleString()})` : "";
-    shareReplyText.classList.add("is-yes");
-    shareReplyText.textContent = `♥ They responded: ${data.recipientReply}${when}`;
+    shareReplyText.classList.add(isYesReply ? "is-yes" : "is-no");
+    shareReplyText.textContent = `${isYesReply ? "♥" : "•"} They responded: ${data.recipientReply}${when}`;
   } else {
-    shareReplyText.textContent = "Waiting for their response... ⏳ (When they click Yes, it shows here!)";
+    shareReplyText.textContent = "Waiting for their response... ⏳ (When they click Yes or No, it alerts you here!)";
   }
 }
 
@@ -2531,6 +2680,13 @@ function applySharedPayload(data, slug = "") {
     recipientNoteInput.hidden = !activeSharedSlug;
     recipientNoteInput.disabled = false;
     recipientNoteInput.value = "";
+  }
+  if (noBtn) {
+    noBtn.hidden = !activeSharedSlug;
+    noBtn.disabled = false;
+  }
+  if (yesBtn) {
+    yesBtn.disabled = false;
   }
   const gender = data.gender === "male" || data.g === "male" ? "male" : "female";
   applyGenderTheme(gender, false);
