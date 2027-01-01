@@ -1914,3 +1914,57 @@ body.theme-male .auth-notify-banner {
     width: min(92vw, 320px);
   }
 }
+
+
+/* Compact collapsible About & FAQ (SEO-friendly, theme-adaptive) */
+.seo-about-faq {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.48;
+  color: inherit;
+  opacity: 0.72;
+}
+
+.seo-about-faq:hover,
+.seo-about-faq[open] {
+  opacity: 0.94;
+}
+
+.seo-about-faq summary {
+  cursor: pointer;
+  list-style: none;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 600;
+  user-select: none;
+}
+
+.seo-about-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.seo-about-faq summary::after {
+  content: " ▾";
+  font-size: 9px;
+}
+
+.seo-about-faq[open] summary::after {
+  content: " ▴";
+}
+
+.seo-faq-body {
+  margin-top: 8px;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+}
+
+.seo-faq-body p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
