@@ -56,9 +56,17 @@ body.theme-male {
   pointer-events: none;
 }
 
-.welcome-card {
-  width: min(94vw, 500px);
+.welcome-desk-wrap {
+  position: relative;
+  width: min(94vw, 520px);
   margin: auto 0;
+  display: flex;
+  justify-content: center;
+}
+
+.welcome-card {
+  width: 100%;
+  margin: 0;
   padding: 40px 32px 34px;
   border-radius: 30px;
   text-align: center;
@@ -655,6 +663,12 @@ html, body {
   justify-content: center;
 }
 
+@media (min-width: 641px) {
+  .stage .scene {
+    padding-top: clamp(76px, 12.5vh, 112px);
+  }
+}
+
 .helix-axis {
   position: absolute;
   width: 2px;
@@ -814,12 +828,13 @@ html, body {
   font-size: clamp(3.4rem, 11vw, 7.6rem);
   font-weight: 400;
   font-style: italic;
-  line-height: 0.96;
+  line-height: 1.08;
+  padding-bottom: 0.14em;
   background: var(--hero-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .hero-overlay .subtitle {
@@ -1880,12 +1895,14 @@ body.theme-male .auth-notify-banner {
 
 .song-file-hint {
   font-size: 0.7rem;
+  line-height: 1.35;
   color: var(--text-muted);
-  opacity: 0.8;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 220px;
+  opacity: 0.88;
+  flex: 1 1 140px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  max-width: none;
 }
 
 @media (max-width: 640px) {

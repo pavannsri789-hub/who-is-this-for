@@ -21,18 +21,44 @@
   <meta name="twitter:image" content="https://who-is-this-for.vercel.app/og-card.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=21" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css?v=22" />
+  <link rel="stylesheet" href="/themes.css?v=22" />
 </head>
-<body>
+<body data-ui-theme="cinema">
   <!-- Ambient Stardust & Glow Canvas -->
   <canvas id="bgCanvas"></canvas>
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow glow-2" aria-hidden="true"></div>
+  <div class="ambient-glow glow-3" aria-hidden="true"></div>
+  <div class="cinema-vignette" aria-hidden="true"></div>
+  <div class="cinema-grain" aria-hidden="true"></div>
 
   <!-- Entry Welcome Page -->
   <section class="welcome-screen" id="welcomeScreen" aria-label="Welcome entry page">
-    <div class="welcome-card">
+    <div class="cinema-depth-ring" aria-hidden="true">
+      <span class="ring-inner"></span>
+    </div>
+    <div class="welcome-desk-wrap">
+      <div class="polaroid-deco polaroid-deco-left" aria-hidden="true">
+        <div class="deco-photo deco-photo-1"><span>✦</span></div>
+        <div class="deco-chin">first smile · 01</div>
+      </div>
+      <div class="polaroid-deco polaroid-deco-right" aria-hidden="true">
+        <div class="deco-photo deco-photo-2"><span>☕</span></div>
+        <div class="deco-chin">coffee later? · 08</div>
+      </div>
+      <div class="welcome-card">
+      <div class="envelope-flap-lines" aria-hidden="true"></div>
+      <button class="wax-seal-emblem" id="waxSealBtn" type="button" aria-label="Tap to break or warm the wax seal" aria-pressed="false" title="Tap to crack the wax seal">
+        <span class="wax-seal-ring" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 20.6l-1.35-1.22C5.6 14.8 2.4 11.9 2.4 8.3 2.4 5.45 4.65 3.2 7.5 3.2c1.6 0 3.15.75 4.5 2.02C13.35 3.95 14.9 3.2 16.5 3.2c2.85 0 5.1 2.25 5.1 5.1 0 3.6-3.2 6.5-8.25 11.08L12 20.6z"/>
+          </svg>
+        </span>
+        <span class="wax-crack-line" aria-hidden="true"></span>
+      </button>
+      <p class="wax-seal-hint" id="waxSealHint">Sealed by hand · Tap seal to break</p>
       <p class="eyebrow">3D MEMORY STAIRCASE</p>
       <h1 class="welcome-title">Who is this <span>for?</span></h1>
       <p class="welcome-sub">Choose your crush to set the mood, colors &amp; story before entering the staircase.</p>
@@ -55,6 +81,15 @@
           </div>
           <span class="gender-check">✓</span>
         </button>
+      </div>
+
+      <div class="ui-theme-picker-wrap">
+        <span class="ui-theme-label">Visual Style</span>
+        <div class="ui-theme-pills" role="radiogroup" aria-label="Choose visual style">
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="velvet" aria-pressed="false">Velvet</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="polaroid" aria-pressed="false">Polaroid</button>
+          <button type="button" class="ui-theme-pill active" data-ui-theme-pick="cinema" aria-pressed="true">Cinema</button>
+        </div>
       </div>
 
       <div class="welcome-name-wrap">
@@ -103,7 +138,8 @@
       </div>
 
       <button id="enterStaircaseBtn" class="btn-primary welcome-enter-btn" type="button">
-        Generate Quotes &amp; Enter →
+        <span class="btn-wax-dot" aria-hidden="true">♥</span>
+        <span id="enterBtnText">Generate Quotes &amp; Enter →</span>
       </button>
 
       <button id="welcomeHistoryBtn" class="welcome-history-link" type="button" hidden>
@@ -111,6 +147,7 @@
       </button>
 
       <p class="creator-credit">Created by <span>Pavan</span></p>
+      </div>
     </div>
   </section>
 
@@ -159,6 +196,7 @@
 
     <!-- Intro Overlay (fades out on scroll) -->
     <div class="hero-overlay" id="heroOverlay">
+      <div class="hero-depth-ring" aria-hidden="true"></div>
       <p class="eyebrow">A LITTLE NOTE FOR</p>
       <h1 id="crushNameHeading">Ananya</h1>
       <p class="subtitle" id="heroSubtitle">Every little moment with you feels like climbing a dream.</p>
@@ -177,6 +215,8 @@
     <!-- Final Secret Message Card (appears at top of staircase) -->
     <div class="finale-card" id="finaleCard">
       <div class="finale-inner">
+        <div class="letter-flap-fold" aria-hidden="true"></div>
+        <div class="finale-frame-line" aria-hidden="true"></div>
         <div class="finale-heart">♥</div>
         <p class="finale-kicker">AT THE TOP OF THE STAIRS</p>
         <h2 id="finaleTitle">I really like you.</h2>
@@ -195,6 +235,7 @@
 
     <!-- Progress Rail -->
     <div class="progress-rail">
+      <span class="rail-label" aria-hidden="true">DEPTH</span>
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
@@ -208,7 +249,10 @@
   <!-- Floating Spotify / YouTube Music Player -->
   <div class="music-dock" id="musicDock" hidden>
     <div class="music-dock-bar">
-      <span id="musicDockLabel">🎵 Soundtrack</span>
+      <span class="music-dock-title">
+        <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="musicDockLabel">🎵 Soundtrack</span>
+      </span>
       <div class="music-dock-actions">
         <a id="musicDockOpenLink" class="music-dock-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Open ↗</a>
         <button type="button" class="music-dock-toggle" id="musicDockToggle">Hide</button>
@@ -249,6 +293,15 @@
     </div>
 
     <div class="drawer-body">
+      <div class="field drawer-theme-field">
+        <span>Visual Style</span>
+        <div class="ui-theme-pills" role="radiogroup" aria-label="Choose visual style">
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="velvet" aria-pressed="false">Velvet</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="polaroid" aria-pressed="false">Polaroid</button>
+          <button type="button" class="ui-theme-pill active" data-ui-theme-pick="cinema" aria-pressed="true">Cinema</button>
+        </div>
+      </div>
+
       <label class="field">
         <span>Crush's Name</span>
         <input type="text" id="inputName" value="" placeholder="e.g., Priya, Kabir..." maxlength="32" />
@@ -443,6 +496,6 @@
   </div>
 
   <script src="/supabase-config.js?v=1"></script>
-  <script src="/script.js?v=21"></script>
+  <script src="/script.js?v=22"></script>
 </body>
 </html>

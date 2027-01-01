@@ -1,6 +1,158 @@
+/* On-site 3-theme switcher allowlist & palette-matched SVG artwork */
+const UI_THEMES = new Set(["velvet", "polaroid", "cinema"]);
+const UI_THEME_STORAGE_KEY = "staircase_ui_theme_v1";
+const UI_THEME_LABELS = {
+  velvet: "Velvet",
+  polaroid: "Polaroid",
+  cinema: "Cinema"
+};
+
+function readInitialUiTheme() {
+  try {
+    const saved = window.localStorage.getItem(UI_THEME_STORAGE_KEY);
+    if (saved && UI_THEMES.has(saved)) return saved;
+  } catch {
+    // ignore storage restrictions
+  }
+  return "cinema";
+}
+
+let currentUiTheme = readInitialUiTheme();
+
+const THEME_CARD_PALETTES = {
+  cinema: {
+    female: [
+      ["First Glance", "#1A0307", "#431020", "#8D3B52", "✨"],
+      ["Golden Hour", "#18080F", "#3B1325", "#995367", "🌅"],
+      ["Late Talks", "#120912", "#2D1226", "#763D5B", "🌙"],
+      ["Little Laughs", "#1A070D", "#4A1628", "#A86274", "🌸"],
+      ["Coffee Vibes", "#160A0D", "#3F1B22", "#9A7463", "☕"],
+      ["Quiet Magic", "#110B14", "#2B1830", "#7D5B76", "💫"],
+      ["One Song", "#19060D", "#49142B", "#B36F84", "🎵"],
+      ["Every Step", "#12050A", "#3D1123", "#E7B6C0", "💌"]
+    ],
+    male: [
+      ["First Vibe", "#080B12", "#14223B", "#476B94", "✨"],
+      ["Late Drives", "#080D16", "#162640", "#557C9E", "🌃"],
+      ["Midnight Chats", "#090E18", "#182947", "#6B8EB8", "🌙"],
+      ["Your Smile", "#0A101B", "#1A2E47", "#5A8BA6", "⚡"],
+      ["Coffee Run", "#0B0E14", "#1B2536", "#8F7444", "☕"],
+      ["Calm Energy", "#090C14", "#152138", "#6C8DB0", "💫"],
+      ["One Track", "#080C15", "#172742", "#7EA3C9", "🎧"],
+      ["Every Step", "#080B12", "#14243D", "#A7C7E7", "💙"]
+    ]
+  },
+  velvet: {
+    female: [
+      ["First Glance", "#1A0307", "#3A0D18", "#741C2E", "✨"],
+      ["Golden Hour", "#21060C", "#4B1320", "#8E2236", "🌅"],
+      ["Late Talks", "#180408", "#350E1B", "#622234", "🌙"],
+      ["Little Laughs", "#260911", "#5E1828", "#9D3145", "🌸"],
+      ["Coffee Vibes", "#1E080C", "#4A1C22", "#7E483E", "☕"],
+      ["Quiet Magic", "#1B0409", "#3E111E", "#753143", "💫"],
+      ["One Song", "#23070E", "#571627", "#8B293D", "🎵"],
+      ["Every Step", "#1A0307", "#440F1C", "#8E2236", "💌"]
+    ],
+    male: [
+      ["First Vibe", "#101521", "#1B2336", "#314161", "✨"],
+      ["Late Drives", "#0d1320", "#1A253A", "#374969", "🌃"],
+      ["Midnight Chats", "#101521", "#1D2840", "#3B4F73", "🌙"],
+      ["Your Smile", "#131926", "#223047", "#475975", "⚡"],
+      ["Coffee Run", "#101521", "#232A3B", "#524943", "☕"],
+      ["Calm Energy", "#141b2c", "#1E2940", "#3F4F6B", "💫"],
+      ["One Track", "#0d1320", "#1C273D", "#394B6A", "🎧"],
+      ["Every Step", "#101521", "#1B2336", "#4B5D7A", "💌"]
+    ]
+  },
+  polaroid: {
+    female: [
+      ["First Glance", "#6E433B", "#B26455", "#D9A18A", "✨"],
+      ["Golden Hour", "#7A4C38", "#C87D5E", "#E6BF96", "🌅"],
+      ["Late Talks", "#495246", "#74806A", "#AEB69F", "🌙"],
+      ["Little Laughs", "#7D4442", "#C06B63", "#E6B2A6", "🌸"],
+      ["Coffee Vibes", "#4A362D", "#825F4E", "#C49E86", "☕"],
+      ["Quiet Magic", "#51564E", "#8B927D", "#C8C6B5", "💫"],
+      ["One Song", "#633F40", "#A6605B", "#D9A094", "🎵"],
+      ["Every Step", "#59332E", "#B55D4F", "#DE9582", "💌"]
+    ],
+    male: [
+      ["First Vibe", "#1C242E", "#3B5368", "#6E8CA3", "✨"],
+      ["Late Drives", "#1A1E24", "#364556", "#8A6D3B", "🌃"],
+      ["Midnight Chats", "#151B22", "#2C4256", "#5E7F99", "🌙"],
+      ["Your Smile", "#2B241A", "#7A5B2A", "#D99B38", "⚡"],
+      ["Coffee Run", "#241E19", "#5C4731", "#B58545", "☕"],
+      ["Calm Energy", "#1E252B", "#42596B", "#7B98AE", "💫"],
+      ["One Track", "#23201E", "#5A4A36", "#C8913D", "🎧"],
+      ["Every Step", "#181C20", "#344A5E", "#D99B38", "💙"]
+    ]
+  }
+};
+
 /* Default romantic placeholder artwork generated as crisp SVG data URIs
    so the site works 100% offline with zero broken images. */
-function makeArtCard(num, title, c1, c2, c3, emoji) {
+function makeArtCard(num, title, c1, c2, c3, emoji, theme = currentUiTheme) {
+  if (theme === "velvet") {
+    const isMaleCard = c1 === "#101521" || c1 === "#131926" || c1 === "#0d1320" || c1 === "#141b2c";
+    const foil = isMaleCard ? "#C9A46B" : "#D8B78E";
+    const foilSoft = isMaleCard ? "rgba(201,164,107,0.48)" : "rgba(216,183,142,0.5)";
+    const ink = isMaleCard ? "#E6E9EF" : "#F3E7DC";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="54%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+        <radialGradient id="r${num}" cx="50%" cy="38%" r="58%">
+          <stop offset="0%" stop-color="rgba(243,231,220,0.22)"/>
+          <stop offset="100%" stop-color="rgba(243,231,220,0)"/>
+        </radialGradient>
+      </defs>
+      <rect width="600" height="760" fill="url(#g${num})"/>
+      <circle cx="300" cy="300" r="260" fill="url(#r${num})"/>
+      <rect x="28" y="28" width="544" height="704" fill="none" stroke="${foilSoft}" stroke-width="1.5"/>
+      <rect x="38" y="38" width="524" height="684" fill="none" stroke="${foilSoft}" stroke-width="0.7" opacity="0.55"/>
+      <polygon points="300,66 308,76 300,86 292,76" fill="${foil}" opacity="0.8"/>
+      <polygon points="300,674 308,684 300,694 292,684" fill="${foil}" opacity="0.8"/>
+      <line x1="90" y1="76" x2="270" y2="76" stroke="${foilSoft}" stroke-width="1"/>
+      <line x1="330" y1="76" x2="510" y2="76" stroke="${foilSoft}" stroke-width="1"/>
+      <circle cx="132" cy="180" r="2.6" fill="${foil}" opacity="0.55"/>
+      <circle cx="468" cy="210" r="2.2" fill="${foil}" opacity="0.45"/>
+      <circle cx="430" cy="595" r="3" fill="${foil}" opacity="0.35"/>
+      <text x="300" y="330" font-size="118" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <text x="300" y="488" font-family="Georgia, serif" font-style="italic" font-size="42" fill="${ink}" text-anchor="middle">${title}</text>
+      <line x1="210" y1="518" x2="390" y2="518" stroke="${foilSoft}" stroke-width="1"/>
+      <text x="300" y="556" font-family="sans-serif" font-size="15" letter-spacing="5" fill="${foil}" text-anchor="middle">NO. 0${num} • ADD PHOTO</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  if (theme === "polaroid") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="680" viewBox="0 0 600 680">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="56%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+        <radialGradient id="r${num}" cx="48%" cy="34%" r="58%">
+          <stop offset="0%" stop-color="rgba(255,244,228,0.34)"/>
+          <stop offset="100%" stop-color="rgba(255,244,228,0)"/>
+        </radialGradient>
+      </defs>
+      <rect width="600" height="680" fill="url(#g${num})"/>
+      <circle cx="290" cy="270" r="230" fill="url(#r${num})"/>
+      <rect x="26" y="26" width="548" height="628" fill="none" stroke="rgba(255,250,240,0.24)" stroke-width="1.5" stroke-dasharray="10 8"/>
+      <circle cx="96" cy="128" r="3" fill="rgba(255,248,236,0.58)"/>
+      <circle cx="500" cy="170" r="2.5" fill="rgba(255,248,236,0.48)"/>
+      <circle cx="458" cy="542" r="4" fill="rgba(255,248,236,0.34)"/>
+      <text x="300" y="302" font-size="128" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <text x="300" y="452" font-family="Georgia, serif" font-style="italic" font-size="40" fill="rgba(255,250,244,0.95)" text-anchor="middle">${title}</text>
+      <text x="300" y="502" font-family="monospace" font-size="17" letter-spacing="4" fill="rgba(255,244,228,0.82)" text-anchor="middle">FRAME 0${num} · 35MM</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
     <defs>
       <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
@@ -21,9 +173,17 @@ function makeArtCard(num, title, c1, c2, c3, emoji) {
     <circle cx="150" cy="600" r="3.5" fill="rgba(255,255,255,0.5)"/>
     <text x="300" y="340" font-size="136" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
     <text x="300" y="495" font-family="Georgia, serif" font-style="italic" font-size="38" fill="rgba(255,250,252,0.92)" text-anchor="middle">${title}</text>
-    <text x="300" y="545" font-family="sans-serif" font-size="16" letter-spacing="5" fill="rgba(255,240,245,0.65)" text-anchor="middle">STEP 0${num} • ADD PHOTO</text>
+    <text x="300" y="545" font-family="sans-serif" font-size="16" letter-spacing="5" fill="rgba(255,240,245,0.7)" text-anchor="middle">STEP 0${num} • ADD PHOTO</text>
   </svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+function getThemeCardSrcs(theme, gender) {
+  const safeTheme = UI_THEMES.has(theme) ? theme : "cinema";
+  const safeGender = gender === "male" ? "male" : "female";
+  return THEME_CARD_PALETTES[safeTheme][safeGender].map((spec, idx) =>
+    makeArtCard(idx + 1, spec[0], spec[1], spec[2], spec[3], spec[4], safeTheme)
+  );
 }
 
 // Multilingual Non-Repetitive Quote Engine (shuffled pools + no-repeat history)
@@ -725,6 +885,11 @@ function buildStaircase() {
     const card = document.createElement("div");
     card.className = "stair-card";
 
+    const tape = document.createElement("div");
+    tape.className = `polaroid-tape ${i % 2 === 0 ? "tape-left" : "tape-right"}`;
+    tape.setAttribute("aria-hidden", "true");
+    card.appendChild(tape);
+
     const imgWrap = document.createElement("div");
     imgWrap.className = "card-image-wrap";
 
@@ -745,7 +910,12 @@ function buildStaircase() {
     meta.className = "card-meta";
     const cap = document.createElement("p");
     cap.textContent = String(item.caption || "").slice(0, 180);
+    const frameStamp = document.createElement("span");
+    frameStamp.className = "card-frame-stamp";
+    frameStamp.setAttribute("aria-hidden", "true");
+    frameStamp.textContent = `FRM ${String(i + 1).padStart(2, "0")} · 35MM`;
     meta.appendChild(cap);
+    meta.appendChild(frameStamp);
 
     const ledge = document.createElement("div");
     ledge.className = "step-ledge";
@@ -1219,6 +1389,7 @@ function getCurrentShareSignature() {
   return JSON.stringify([
     inputName.value || crushNameHeading.textContent,
     currentGender,
+    currentUiTheme,
     heroSubtitle.textContent,
     finaleTitle.textContent,
     finaleMessage.textContent,
@@ -1285,7 +1456,8 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
     consent_given: true,
     verified_status: "verified",
     sender_receipt_token: receiptToken,
-    song_url: stripControlChars(songUrl || "", 240) || null
+    song_url: stripControlChars(songUrl || "", 240) || null,
+    ui_theme: currentUiTheme
   };
 
   let shareSlug = baseSlug;
@@ -1393,7 +1565,8 @@ async function submitToBackend({ name, gender, language, mood, feelingText, fina
         finaleTitle,
         finaleMessage,
         captions,
-        photos
+        photos,
+        ui_theme: currentUiTheme
       })
     });
     const data = await res.json().catch(() => ({}));
@@ -1452,6 +1625,7 @@ document.getElementById("applyCustomBtn").addEventListener("click", () => {
   const captions = stepsData.map(s => s.caption);
   saveHistoryEntry({
     gender: currentGender,
+    uiTheme: currentUiTheme,
     name,
     lang,
     mood,
@@ -1494,6 +1668,78 @@ const welcomeScreen = document.getElementById("welcomeScreen");
 const welcomeNameInput = document.getElementById("welcomeNameInput");
 const genderOptions = document.querySelectorAll(".gender-option");
 const genderBadgeLabel = document.getElementById("genderBadgeLabel");
+
+const uiThemePickButtons = document.querySelectorAll("[data-ui-theme-pick]");
+const waxSealBtn = document.getElementById("waxSealBtn");
+const waxSealHint = document.getElementById("waxSealHint");
+const enterBtnText = document.getElementById("enterBtnText");
+const welcomeCardEl = document.querySelector(".welcome-card");
+
+function setUiTheme(theme, persist = true) {
+  const nextTheme = UI_THEMES.has(theme) ? theme : "cinema";
+  currentUiTheme = nextTheme;
+  document.body.dataset.uiTheme = nextTheme;
+
+  if (persist) {
+    try {
+      window.localStorage.setItem(UI_THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // ignore storage quota/privacy restrictions
+    }
+  }
+
+  uiThemePickButtons.forEach(btn => {
+    const isMatch = btn.dataset.uiThemePick === nextTheme;
+    btn.classList.toggle("active", isMatch);
+    btn.setAttribute("aria-pressed", String(isMatch));
+  });
+
+  ["female", "male"].forEach(g => {
+    const cardSrcs = getThemeCardSrcs(nextTheme, g);
+    PRESETS[g].steps = PRESETS[g].steps.map((step, i) => ({
+      ...step,
+      src: cardSrcs[i % cardSrcs.length]
+    }));
+  });
+  DEFAULT_STEPS = PRESETS[currentGender].steps;
+
+  // Rebuild default SVG art cards cleanly ONLY when user/shared custom photos are absent
+  const allSvgArt = stepsData.every(s => typeof s.src === "string" && s.src.startsWith("data:image/svg+xml"));
+  if (!hasCustomPhotos && allSvgArt) {
+    stepsData = stepsData.map((step, i) => ({
+      ...step,
+      src: DEFAULT_STEPS[i % DEFAULT_STEPS.length].src
+    }));
+  }
+
+  if (stepEls.length > 0) {
+    buildStaircase();
+  }
+}
+
+uiThemePickButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    setUiTheme(btn.dataset.uiThemePick, true);
+  });
+});
+
+if (waxSealBtn) {
+  waxSealBtn.addEventListener("click", () => {
+    const isCracked = waxSealBtn.classList.toggle("is-cracked");
+    waxSealBtn.setAttribute("aria-pressed", String(isCracked));
+    if (welcomeCardEl) welcomeCardEl.classList.toggle("is-unsealed", isCracked);
+    if (waxSealHint) {
+      waxSealHint.textContent = isCracked
+        ? "Seal broken · Your letter is ready"
+        : "Sealed by hand · Tap seal to break";
+    }
+    if (enterBtnText) {
+      enterBtnText.textContent = isCracked
+        ? "Unseal & Enter →"
+        : "Generate Quotes & Enter →";
+    }
+  });
+}
 
 function applyGenderTheme(gender, resetNameAndSteps = false) {
   currentGender = gender === "male" ? "male" : "female";
@@ -1569,6 +1815,7 @@ document.getElementById("enterStaircaseBtn").addEventListener("click", () => {
   const generatedCaptions = stepsData.map(s => s.caption);
   saveHistoryEntry({
     gender: currentGender,
+    uiTheme: currentUiTheme,
     name: chosenName,
     lang,
     mood,
@@ -1616,6 +1863,7 @@ document.getElementById("backToWelcomeBtn").addEventListener("click", () => {
 
 // Lock body scroll initially while welcome page is open
 document.body.classList.add("welcome-locked");
+setUiTheme(currentUiTheme, false);
 applyGenderTheme("female", true);
 
 // ============================================================
@@ -1656,6 +1904,7 @@ function saveHistoryEntry(entry) {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     createdAt: Date.now(),
     gender: entry.gender === "male" ? "male" : "female",
+    uiTheme: UI_THEMES.has(entry.uiTheme) ? entry.uiTheme : currentUiTheme,
     name: String(entry.name || "You").slice(0, 32),
     lang: String(entry.lang || "english").slice(0, 16),
     mood: String(entry.mood || "crush").slice(0, 16),
@@ -1728,6 +1977,9 @@ function setHistoryDrawer(open) {
 }
 
 function restoreHistoryEntry(entry) {
+  if (entry.uiTheme && UI_THEMES.has(entry.uiTheme)) {
+    setUiTheme(entry.uiTheme, true);
+  }
   applyGenderTheme(entry.gender, false);
   if (welcomeLangSelect && QUOTE_POOLS[entry.lang]) welcomeLangSelect.value = entry.lang;
   if (welcomeMoodSelect) welcomeMoodSelect.value = entry.mood;
@@ -1798,7 +2050,9 @@ function renderHistoryList() {
 
     const badges = document.createElement("div");
     badges.className = "history-badges";
-    [item.gender === "male" ? "For Him" : "For Her", item.lang, item.mood].forEach(txt => {
+    const badgeTexts = [item.gender === "male" ? "For Him" : "For Her", item.lang, item.mood];
+    if (item.uiTheme && UI_THEME_LABELS[item.uiTheme]) badgeTexts.push(UI_THEME_LABELS[item.uiTheme]);
+    badgeTexts.forEach(txt => {
       const b = document.createElement("span");
       b.className = "history-badge";
       b.textContent = txt;
@@ -1906,9 +2160,19 @@ function drawStars() {
     }
     bgCtx.beginPath();
     bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    bgCtx.fillStyle = currentGender === "male"
-      ? `rgba(195, 224, 255, ${s.alpha})`
-      : `rgba(255, 224, 234, ${s.alpha})`;
+    if (currentUiTheme === "velvet") {
+      bgCtx.fillStyle = currentGender === "male"
+        ? `rgba(227, 198, 147, ${s.alpha * 0.72})`
+        : `rgba(238, 217, 188, ${s.alpha * 0.72})`;
+    } else if (currentUiTheme === "polaroid") {
+      bgCtx.fillStyle = currentGender === "male"
+        ? `rgba(232, 185, 106, ${s.alpha * 0.5})`
+        : `rgba(200, 109, 94, ${s.alpha * 0.34})`;
+    } else {
+      bgCtx.fillStyle = currentGender === "male"
+        ? `rgba(205, 224, 245, ${s.alpha})`
+        : `rgba(239, 221, 225, ${s.alpha})`;
+    }
     bgCtx.fill();
   });
   requestAnimationFrame(drawStars);
@@ -1925,7 +2189,21 @@ let confetti = [];
 function launchConfetti() {
   confettiCanvas.width = window.innerWidth;
   confettiCanvas.height = window.innerHeight;
-  const colors = ["#ff7a9c", "#ffc2d1", "#f5d0a9", "#ffffff", "#b892ff"];
+  const confettiPalettes = {
+    cinema: {
+      female: ["#E7B6C0", "#F3D7DD", "#DFC1A7", "#FFFFFF", "#B86E84"],
+      male: ["#A7C7E7", "#CEE2F6", "#D9A441", "#FFFFFF", "#5E8BB8"]
+    },
+    velvet: {
+      female: ["#D8B78E", "#EED9BC", "#B5354C", "#F3E7DC", "#8E2236"],
+      male: ["#C9A46B", "#E3C693", "#3F5782", "#E6E9EF", "#6B82A8"]
+    },
+    polaroid: {
+      female: ["#C86D5E", "#8B927D", "#D9A18A", "#EFE8DE", "#B85B4C"],
+      male: ["#D99B38", "#6E8CA3", "#E8B96A", "#EFECE6", "#4B667A"]
+    }
+  };
+  const colors = (confettiPalettes[currentUiTheme] || confettiPalettes.cinema)[currentGender];
   confetti = Array.from({ length: 120 }, () => ({
     x: confettiCanvas.width * 0.5,
     y: confettiCanvas.height * 0.55,
@@ -2496,6 +2774,7 @@ function buildShareUrl() {
   const payload = {
     n: stripControlChars(activeName, 32),
     g: currentGender === "male" ? "male" : "female",
+    t: currentUiTheme,
     l: (welcomeLangSelect && welcomeLangSelect.value) || "english",
     s: stripControlChars(heroSubtitle.textContent, 140),
     ft: stripControlChars(finaleTitle.textContent, 80),
@@ -2598,40 +2877,83 @@ function generateStoryPosterPng() {
   if (!ctx) return;
 
   const isMale = currentGender === "male";
-  // Background gradient
+  const isVelvet = currentUiTheme === "velvet";
+  const isPolaroid = currentUiTheme === "polaroid";
+  const isLightPoster = isPolaroid && !isMale;
+
+  // Background gradient matched to active UI theme
   const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
-  bg.addColorStop(0, isMale ? "#060b18" : "#0b0610");
-  bg.addColorStop(0.5, isMale ? "#0d1b36" : "#1f0e24");
-  bg.addColorStop(1, "#07050c");
+  if (isVelvet) {
+    bg.addColorStop(0, isMale ? "#0A0E17" : "#120205");
+    bg.addColorStop(0.5, isMale ? "#1B2336" : "#2B0A13");
+    bg.addColorStop(1, isMale ? "#101521" : "#1A0307");
+  } else if (isPolaroid) {
+    bg.addColorStop(0, isMale ? "#15171A" : "#EFE8DE");
+    bg.addColorStop(0.5, isMale ? "#202328" : "#F6F1EA");
+    bg.addColorStop(1, isMale ? "#17191C" : "#EFE8DE");
+  } else {
+    bg.addColorStop(0, isMale ? "#080B12" : "#0C090E");
+    bg.addColorStop(0.5, isMale ? "#121E34" : "#2B0A16");
+    bg.addColorStop(1, "#040306");
+  }
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1080, 1920);
 
   // Soft ambient glows
   const g1 = ctx.createRadialGradient(260, 420, 20, 260, 420, 520);
-  g1.addColorStop(0, isMale ? "rgba(110, 168, 255, 0.36)" : "rgba(255, 112, 154, 0.38)");
+  g1.addColorStop(0, isVelvet
+    ? (isMale ? "rgba(54, 78, 122, 0.42)" : "rgba(142, 34, 54, 0.44)")
+    : isPolaroid
+      ? (isMale ? "rgba(217, 155, 56, 0.22)" : "rgba(200, 109, 94, 0.2)")
+      : (isMale ? "rgba(167, 199, 231, 0.28)" : "rgba(146, 26, 58, 0.42)"));
   g1.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = g1;
   ctx.fillRect(0, 0, 1080, 1920);
 
   const g2 = ctx.createRadialGradient(820, 1380, 20, 820, 1380, 540);
-  g2.addColorStop(0, isMale ? "rgba(120, 224, 212, 0.25)" : "rgba(170, 110, 255, 0.28)");
+  g2.addColorStop(0, isVelvet
+    ? (isMale ? "rgba(201, 164, 107, 0.24)" : "rgba(216, 183, 142, 0.24)")
+    : isPolaroid
+      ? (isMale ? "rgba(110, 140, 163, 0.22)" : "rgba(139, 146, 125, 0.2)")
+      : (isMale ? "rgba(217, 164, 65, 0.2)" : "rgba(94, 34, 86, 0.32)"));
   g2.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = g2;
   ctx.fillRect(0, 0, 1080, 1920);
 
-  // Subtle stars
+  const accentHex = isVelvet
+    ? (isMale ? "#C9A46B" : "#D8B78E")
+    : isPolaroid
+      ? (isMale ? "#D99B38" : "#B85B4C")
+      : (isMale ? "#A7C7E7" : "#E7B6C0");
+  const softHex = isVelvet
+    ? (isMale ? "#E3C693" : "#EED9BC")
+    : isPolaroid
+      ? (isMale ? "#E8B96A" : "#9E4A3D")
+      : (isMale ? "#DCEBFB" : "#F7DFE4");
+  const primaryInk = isLightPoster ? "#231F1D" : "#F7F3EE";
+  const mutedInk = isLightPoster ? "rgba(35, 31, 29, 0.68)" : "rgba(247, 243, 238, 0.72)";
+
+  // Subtle stars / paper flecks
   for (let i = 0; i < 85; i++) {
     const sx = ((i * 197) % 1020) + 30;
     const sy = ((i * 389) % 1840) + 40;
     const sr = (i % 3) * 0.9 + 1.1;
     ctx.beginPath();
     ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255, 236, 244, ${0.25 + (i % 5) * 0.12})`;
+    ctx.fillStyle = isLightPoster
+      ? `rgba(184, 91, 76, ${0.08 + (i % 4) * 0.04})`
+      : isVelvet
+        ? `rgba(238, 217, 188, ${0.18 + (i % 5) * 0.08})`
+        : `rgba(242, 236, 232, ${0.22 + (i % 5) * 0.1})`;
     ctx.fill();
   }
 
   // Central helical spine & 5 stylised 3D step cards
-  ctx.strokeStyle = isMale ? "rgba(140, 196, 255, 0.45)" : "rgba(255, 166, 196, 0.45)";
+  ctx.strokeStyle = isVelvet
+    ? "rgba(216, 183, 142, 0.5)"
+    : isPolaroid
+      ? (isMale ? "rgba(217, 155, 56, 0.45)" : "rgba(200, 109, 94, 0.45)")
+      : (isMale ? "rgba(167, 199, 231, 0.48)" : "rgba(231, 182, 192, 0.48)");
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(540, 480);
@@ -2648,17 +2970,20 @@ function generateStoryPosterPng() {
 
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.fillStyle = isMale ? "rgba(18, 28, 52, 0.9)" : "rgba(34, 18, 40, 0.9)";
-    ctx.strokeStyle = s === 2
-      ? (isMale ? "rgba(136, 192, 255, 0.9)" : "rgba(255, 150, 184, 0.9)")
-      : "rgba(255, 255, 255, 0.2)";
+    if (isPolaroid) ctx.rotate((s % 2 === 0 ? -1 : 1) * 0.05);
+    ctx.fillStyle = isVelvet
+      ? (isMale ? "#E6E9EF" : "#F3E7DC")
+      : isPolaroid
+        ? (isMale ? "#EFECE6" : "#FFFDFA")
+        : (isMale ? "rgba(18, 28, 46, 0.9)" : "rgba(43, 10, 22, 0.9)");
+    ctx.strokeStyle = s === 2 ? accentHex : (isLightPoster ? "rgba(35,31,29,0.22)" : "rgba(255,255,255,0.24)");
     ctx.lineWidth = s === 2 ? 3.5 : 2;
     ctx.beginPath();
-    ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 24);
+    ctx.roundRect(-cw / 2, -ch / 2, cw, ch, isVelvet ? 8 : isPolaroid ? 4 : 24);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = isMale ? "#c2dcff" : "#ffc2d1";
+    ctx.fillStyle = (isVelvet || isPolaroid) ? (isMale ? "#1F1D1A" : "#2C1018") : softHex;
     ctx.font = "600 22px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(`0${s + 1}`, 0, -ch / 2 + 44);
@@ -2669,33 +2994,33 @@ function generateStoryPosterPng() {
 
   // Top & Bottom Typography
   ctx.textAlign = "center";
-  ctx.fillStyle = isMale ? "#c2dcff" : "#ffc2d1";
+  ctx.fillStyle = softHex;
   ctx.font = "600 26px sans-serif";
   ctx.fillText("WHO IS THIS FOR?", 540, 210);
 
-  ctx.fillStyle = "#fff7f9";
+  ctx.fillStyle = primaryInk;
   ctx.font = "italic 76px Georgia, serif";
   ctx.fillText("Created something special", 540, 305);
-  ctx.fillStyle = isMale ? "#8ec0ff" : "#ff8fab";
+  ctx.fillStyle = accentHex;
   ctx.fillText("for your special ✨", 540, 392);
 
   // Link Sticker Guide Box
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-  ctx.strokeStyle = isMale ? "rgba(136, 192, 255, 0.55)" : "rgba(255, 150, 184, 0.55)";
+  ctx.fillStyle = isLightPoster ? "rgba(35, 31, 29, 0.06)" : "rgba(255, 255, 255, 0.08)";
+  ctx.strokeStyle = accentHex;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(140, 1500, 800, 150, 32);
+  ctx.roundRect(140, 1500, 800, 150, isPolaroid ? 10 : isVelvet ? 14 : 32);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "#fff7f9";
+  ctx.fillStyle = primaryInk;
   ctx.font = "700 32px sans-serif";
   ctx.fillText("🔗 TAP LINK STICKER TO MAKE YOURS", 540, 1564);
-  ctx.fillStyle = isMale ? "#9fe7df" : "#ffc2d1";
+  ctx.fillStyle = softHex;
   ctx.font = "500 28px sans-serif";
   ctx.fillText("who-is-this-for.vercel.app", 540, 1616);
 
-  ctx.fillStyle = "rgba(255, 240, 245, 0.6)";
+  ctx.fillStyle = mutedInk;
   ctx.font = "italic 28px Georgia, serif";
   ctx.fillText("Created by Pavan", 540, 1805);
 
@@ -2763,6 +3088,10 @@ function applySharedPayload(data, slug = "") {
     yesBtn.disabled = false;
   }
   const gender = data.gender === "male" || data.g === "male" ? "male" : "female";
+  const rawTheme = data.uiTheme || data.t || data.ui_theme;
+  if (rawTheme && UI_THEMES.has(rawTheme)) {
+    setUiTheme(rawTheme, false);
+  }
   applyGenderTheme(gender, false);
 
   const safeName = stripControlChars(data.name || data.n || "You", 32) || "You";
@@ -2787,6 +3116,7 @@ function applySharedPayload(data, slug = "") {
 
   const caps = Array.isArray(data.captions) ? data.captions : (Array.isArray(data.c) ? data.c : []);
   const photoUrls = Array.isArray(data.photoUrls) ? data.photoUrls.filter(isSafeImageSrc) : [];
+  hasCustomPhotos = photoUrls.length > 0;
   const baseSteps = PRESETS[gender].steps;
   const count = Math.max(photoUrls.length, caps.length);
   if (count > 0) {
