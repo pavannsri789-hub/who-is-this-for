@@ -1,10 +1,15 @@
-/* On-site 3-theme switcher allowlist & palette-matched SVG artwork */
-const UI_THEMES = new Set(["velvet", "polaroid", "cinema"]);
+/* On-site 8-theme switcher allowlist & palette-matched SVG artwork */
+const UI_THEMES = new Set(["velvet", "polaroid", "cinema", "cosmos", "rainpaper", "sakura", "mixtape", "vogue"]);
 const UI_THEME_STORAGE_KEY = "staircase_ui_theme_v1";
 const UI_THEME_LABELS = {
   velvet: "Velvet",
   polaroid: "Polaroid",
-  cinema: "Cinema"
+  cinema: "Cinema",
+  cosmos: "Cosmic",
+  rainpaper: "Rainy",
+  sakura: "Sakura",
+  mixtape: "Mixtape",
+  vogue: "Editorial"
 };
 
 function readInitialUiTheme() {
@@ -85,6 +90,116 @@ const THEME_CARD_PALETTES = {
       ["One Track", "#23201E", "#5A4A36", "#C8913D", "🎧"],
       ["Every Step", "#181C20", "#344A5E", "#D99B38", "💙"]
     ]
+  },
+  cosmos: {
+    female: [
+      ["First Star", "#050716", "#1D1742", "#6E3A64", "✨"],
+      ["Moonrise", "#07091C", "#241B4C", "#8F5A78", "🌙"],
+      ["Orbit Talk", "#06081A", "#19214A", "#684B8C", "🪐"],
+      ["Warm Glow", "#0B0820", "#301D4E", "#B6738A", "🌸"],
+      ["Midnight Brew", "#08071B", "#261E44", "#9E7E6C", "☕"],
+      ["Constellation", "#050819", "#1B2350", "#7D68A8", "💫"],
+      ["Starlight Mix", "#09071E", "#2C1A4D", "#C88CA0", "🎵"],
+      ["Every Orbit", "#050716", "#23194B", "#E8B8A6", "💌"]
+    ],
+    male: [
+      ["First Signal", "#050816", "#112242", "#2E5E8A", "✨"],
+      ["Night Orbit", "#040814", "#0E2448", "#35729E", "🌃"],
+      ["Deep Space", "#050918", "#13294E", "#4884B0", "🌙"],
+      ["Comet Flash", "#060C1C", "#16345C", "#54A4BF", "⚡"],
+      ["Late Coffee", "#060A18", "#182D4C", "#58829E", "☕"],
+      ["Quiet Gravity", "#050917", "#14274A", "#4A7FA8", "💫"],
+      ["Synth Track", "#040816", "#122C52", "#4BA4C8", "🎧"],
+      ["Every Light", "#050816", "#112242", "#7CE0F4", "💙"]
+    ]
+  },
+  rainpaper: {
+    female: [
+      ["First Note", "#4B3F54", "#7C6480", "#C5A1B0", "✨"],
+      ["Wet Sunset", "#564352", "#8E687B", "#D2AEAC", "🌧️"],
+      ["Window Talks", "#413E52", "#6A6382", "#B5A6C2", "🌙"],
+      ["Soft Laugh", "#5C4552", "#9A6D80", "#DCB3BC", "🌸"],
+      ["Chai & Rain", "#4D4043", "#7E6468", "#C4A39B", "☕"],
+      ["Paper Magic", "#464255", "#726B8A", "#B8B0C8", "💫"],
+      ["Rainy Song", "#574154", "#8B627D", "#CFA6BA", "🎵"],
+      ["Every Page", "#493B50", "#7A5B7A", "#D4AAB8", "💌"]
+    ],
+    male: [
+      ["First Sketch", "#1C242E", "#34465A", "#68829C", "✨"],
+      ["Rainy Street", "#1A212B", "#314254", "#5F7890", "🌧️"],
+      ["Ink & Cloud", "#19202A", "#2D3F54", "#66809A", "🌙"],
+      ["Warm Spark", "#202630", "#3D4E60", "#8298AC", "⚡"],
+      ["Black Coffee", "#1D222A", "#36404D", "#6F7F8E", "☕"],
+      ["Calm Storm", "#1B232D", "#33475C", "#6E8AA4", "💫"],
+      ["Tape & Rain", "#1A222C", "#304459", "#64829E", "🎧"],
+      ["Every Line", "#1D232B", "#384B5F", "#7C93AA", "💙"]
+    ]
+  },
+  sakura: {
+    female: [
+      ["First Petal", "#8A4F62", "#C9859A", "#F2C6D2", "🌸"],
+      ["Sunlit Walk", "#995E64", "#D6949B", "#F5D2CC", "🌅"],
+      ["Afternoon Chat", "#7D526A", "#BA86A0", "#E8C5D4", "🌷"],
+      ["Bright Smile", "#9B5668", "#DC94A6", "#F7CFD8", "✨"],
+      ["Café Window", "#855A56", "#C2928B", "#EBD0C6", "☕"],
+      ["Spring Breeze", "#7C5E6C", "#B893A2", "#E6D2DC", "💫"],
+      ["Sweet Track", "#96546A", "#D18BA0", "#F3CBD6", "🎵"],
+      ["Every Bloom", "#8E4E64", "#CE849B", "#F5CCD8", "💌"]
+    ],
+    male: [
+      ["Morning Mist", "#3E5864", "#6D8E96", "#A4C2C4", "✨"],
+      ["Clear Sky", "#3B566A", "#688EA2", "#9FC4D2", "🌤️"],
+      ["Quiet Walk", "#425954", "#6F8E84", "#A4BEB2", "🍃"],
+      ["Easy Smile", "#3D5B66", "#6B929B", "#A2C6C6", "⚡"],
+      ["Matcha Café", "#465850", "#768F80", "#AEC4B2", "🍵"],
+      ["Calm Day", "#3E5766", "#6C8EA0", "#A0C2CE", "💫"],
+      ["Airy Track", "#3B5868", "#6990A2", "#A2C4D4", "🎧"],
+      ["Every Morning", "#405A62", "#709296", "#A8C6C2", "💙"]
+    ]
+  },
+  mixtape: {
+    female: [
+      ["Track 01", "#220A2A", "#8A2852", "#F07D60", "📼"],
+      ["Neon Dusk", "#280C32", "#94325B", "#F59A62", "🌅"],
+      ["Side A Talk", "#1E0C2E", "#6F285E", "#E66D8A", "🌙"],
+      ["Hit Replay", "#2D0E30", "#A23354", "#F58B70", "✨"],
+      ["Diner Coffee", "#241026", "#7E364D", "#E29568", "☕"],
+      ["Lo-Fi Glow", "#1A0B2A", "#642C66", "#D97AA2", "💫"],
+      ["Chorus Drop", "#2A0A28", "#982658", "#F47B6A", "🎵"],
+      ["Hidden Track", "#220A26", "#882552", "#FF9A6C", "💌"]
+    ],
+    male: [
+      ["Track 01", "#08141E", "#124256", "#32B8C8", "📼"],
+      ["Night Tape", "#091622", "#154A60", "#38C2CC", "🌃"],
+      ["Side A Drive", "#0A1520", "#163F5A", "#46A8CE", "🌙"],
+      ["LED Spark", "#0A1922", "#195264", "#E6A844", "⚡"],
+      ["Late Diner", "#0A161F", "#1B4454", "#B89048", "☕"],
+      ["Synth Haze", "#081420", "#143D58", "#3CAEC8", "💫"],
+      ["Bassline", "#091722", "#164E64", "#3AD0D8", "🎧"],
+      ["Bonus Track", "#08141E", "#124558", "#50D6DC", "💙"]
+    ]
+  },
+  vogue: {
+    female: [
+      ["Issue 01", "#1B1917", "#3A3229", "#B69352", "✦"],
+      ["Noir & Gold", "#161412", "#332B22", "#C5A25D", "🌅"],
+      ["After Hours", "#1D1B1A", "#3B3530", "#B09668", "🌙"],
+      ["Radiance", "#1C1814", "#403224", "#C9A660", "✨"],
+      ["Espresso", "#1A1613", "#382D24", "#A88856", "☕"],
+      ["Atelier", "#181615", "#36312C", "#BE9E62", "💫"],
+      ["Prelude", "#1A1714", "#3D3124", "#C4A05B", "🎵"],
+      ["Finale", "#141210", "#312920", "#C5A25D", "💌"]
+    ],
+    male: [
+      ["Issue 01", "#0C0C0E", "#222120", "#A89878", "✦"],
+      ["Monochrome", "#0E0E10", "#262523", "#B8A682", "🌃"],
+      ["Midnight", "#0A0A0D", "#202024", "#9E9074", "🌙"],
+      ["Contrast", "#0F0F11", "#2A2825", "#C4B28C", "⚡"],
+      ["Espresso", "#0D0C0B", "#25221E", "#A6936E", "☕"],
+      ["Minimal", "#0C0C0E", "#242321", "#B5A37E", "💫"],
+      ["Nocturne", "#0B0B0E", "#212126", "#AC9B78", "🎧"],
+      ["Finale", "#0E0E0F", "#282624", "#C4B08A", "💙"]
+    ]
   }
 };
 
@@ -96,7 +211,123 @@ function makeArtCard(num, title, c1, c2, c3, emoji, theme = currentUiTheme) {
     const foil = isMaleCard ? "#C9A46B" : "#D8B78E";
     const foilSoft = isMaleCard ? "rgba(201,164,107,0.48)" : "rgba(216,183,142,0.5)";
     const ink = isMaleCard ? "#E6E9EF" : "#F3E7DC";
+    if (theme === "cosmos") {
+    const isMaleCard = c1 === "#050816" || c1 === "#040814" || c1 === "#050918" || c1 === "#060C1C" || c1 === "#060A18" || c1 === "#050917" || c1 === "#040816";
+    const star = isMaleCard ? "#7CE0F4" : "#F2D28B";
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="56%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+        <radialGradient id="r${num}" cx="52%" cy="34%" r="55%">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.28)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+        </radialGradient>
+      </defs>
+      <rect width="600" height="760" fill="url(#g${num})"/>
+      <circle cx="310" cy="260" r="240" fill="url(#r${num})"/>
+      <polyline points="86,188 188,128 302,162 426,104 514,196" fill="none" stroke="${star}" stroke-width="1.2" opacity="0.45"/>
+      <circle cx="86" cy="188" r="3.5" fill="${star}"/><circle cx="188" cy="128" r="2.8" fill="#FFFFFF"/>
+      <circle cx="302" cy="162" r="4" fill="${star}"/><circle cx="426" cy="104" r="3" fill="#FFFFFF"/>
+      <circle cx="514" cy="196" r="3.5" fill="${star}"/><circle cx="120" cy="610" r="2.5" fill="#FFFFFF" opacity="0.6"/>
+      <circle cx="470" cy="625" r="3" fill="${star}" opacity="0.7"/>
+      <text x="300" y="346" font-size="122" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <text x="300" y="494" font-family="Georgia, serif" font-style="italic" font-size="40" fill="#F8F6FF" text-anchor="middle">${title}</text>
+      <text x="300" y="544" font-family="monospace" font-size="15" letter-spacing="4" fill="${star}" text-anchor="middle">0${num} · RA ${10 + num}H</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  if (theme === "rainpaper") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="56%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="760" fill="url(#g${num})"/>
+      <rect x="26" y="26" width="548" height="708" fill="none" stroke="rgba(255,252,248,0.34)" stroke-width="1.4"/>
+      <g stroke="rgba(255,255,255,0.2)" stroke-width="1.2">
+        <line x1="110" y1="40" x2="80" y2="160"/><line x1="260" y1="70" x2="230" y2="210"/>
+        <line x1="440" y1="30" x2="410" y2="170"/><line x1="530" y1="220" x2="500" y2="350"/>
+        <line x1="90" y1="430" x2="60" y2="570"/><line x1="490" y1="480" x2="460" y2="620"/>
+      </g>
+      <text x="300" y="340" font-size="120" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <text x="300" y="492" font-family="Georgia, serif" font-style="italic" font-size="40" fill="rgba(255,252,250,0.96)" text-anchor="middle">${title}</text>
+      <text x="300" y="542" font-family="monospace" font-size="15" letter-spacing="4" fill="rgba(255,248,246,0.78)" text-anchor="middle">PAGE 0${num} · RAIN NOTE</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  if (theme === "sakura") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="56%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="760" fill="url(#g${num})"/>
+      <circle cx="300" cy="310" r="190" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.38)" stroke-width="1.2"/>
+      <ellipse cx="140" cy="150" rx="14" ry="8" transform="rotate(-30 140 150)" fill="rgba(255,255,255,0.48)"/>
+      <ellipse cx="470" cy="190" rx="12" ry="7" transform="rotate(24 470 190)" fill="rgba(255,255,255,0.42)"/>
+      <ellipse cx="445" cy="585" rx="13" ry="7" transform="rotate(-22 445 585)" fill="rgba(255,255,255,0.38)"/>
+      <text x="300" y="328" font-size="122" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <text x="300" y="492" font-family="Georgia, serif" font-style="italic" font-size="40" fill="#FFFFFF" text-anchor="middle">${title}</text>
+      <text x="300" y="542" font-family="sans-serif" font-size="15" letter-spacing="5" fill="rgba(255,255,255,0.88)" text-anchor="middle">SPRING · 0${num}</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  if (theme === "mixtape") {
+    const isMaleCard = c1.startsWith("#0");
+    const led = isMaleCard ? "#E6A844" : "#FFB47A";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="56%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="760" fill="url(#g${num})"/>
+      <rect x="34" y="34" width="532" height="692" rx="14" fill="none" stroke="${led}" stroke-width="2" opacity="0.58"/>
+      <line x1="34" y1="98" x2="566" y2="98" stroke="${led}" stroke-width="1.5" opacity="0.48"/>
+      <text x="64" y="75" font-family="monospace" font-size="18" font-weight="700" letter-spacing="3" fill="${led}">SIDE A · T0${num}</text>
+      <circle cx="516" cy="68" r="7" fill="${led}"/>
+      <text x="300" y="346" font-size="124" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <text x="300" y="498" font-family="monospace" font-weight="700" font-size="34" fill="#FFF8F0" text-anchor="middle">${title.toUpperCase()}</text>
+      <text x="300" y="546" font-family="monospace" font-size="16" letter-spacing="4" fill="${led}" text-anchor="middle">90 MIN · STEREO</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  if (theme === "vogue") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="68%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="760" fill="url(#g${num})"/>
+      <rect x="28" y="28" width="544" height="704" fill="none" stroke="rgba(232,227,217,0.45)" stroke-width="1"/>
+      <text x="58" y="138" font-family="Georgia, serif" font-size="112" fill="rgba(232,227,217,0.22)">0${num}</text>
+      <text x="300" y="352" font-size="112" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <line x1="160" y1="454" x2="440" y2="454" stroke="rgba(232,227,217,0.6)" stroke-width="1"/>
+      <text x="300" y="512" font-family="Georgia, serif" font-style="italic" font-size="42" fill="#FAF8F4" text-anchor="middle">${title}</text>
+      <text x="300" y="562" font-family="sans-serif" font-size="14" letter-spacing="6" fill="rgba(232,227,217,0.8)" text-anchor="middle">PLATE 0${num} · EDITION</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
       <defs>
         <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="${c1}"/>
@@ -149,6 +380,122 @@ function makeArtCard(num, title, c1, c2, c3, emoji, theme = currentUiTheme) {
       <text x="300" y="302" font-size="128" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
       <text x="300" y="452" font-family="Georgia, serif" font-style="italic" font-size="40" fill="rgba(255,250,244,0.95)" text-anchor="middle">${title}</text>
       <text x="300" y="502" font-family="monospace" font-size="17" letter-spacing="4" fill="rgba(255,244,228,0.82)" text-anchor="middle">FRAME 0${num} · 35MM</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  if (theme === "cosmos") {
+    const isMaleCard = c1 === "#050816" || c1 === "#040814" || c1 === "#050918" || c1 === "#060C1C" || c1 === "#060A18" || c1 === "#050917" || c1 === "#040816";
+    const star = isMaleCard ? "#7CE0F4" : "#F2D28B";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="56%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+        <radialGradient id="r${num}" cx="52%" cy="34%" r="55%">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.28)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+        </radialGradient>
+      </defs>
+      <rect width="600" height="760" fill="url(#g${num})"/>
+      <circle cx="310" cy="260" r="240" fill="url(#r${num})"/>
+      <polyline points="86,188 188,128 302,162 426,104 514,196" fill="none" stroke="${star}" stroke-width="1.2" opacity="0.45"/>
+      <circle cx="86" cy="188" r="3.5" fill="${star}"/><circle cx="188" cy="128" r="2.8" fill="#FFFFFF"/>
+      <circle cx="302" cy="162" r="4" fill="${star}"/><circle cx="426" cy="104" r="3" fill="#FFFFFF"/>
+      <circle cx="514" cy="196" r="3.5" fill="${star}"/><circle cx="120" cy="610" r="2.5" fill="#FFFFFF" opacity="0.6"/>
+      <circle cx="470" cy="625" r="3" fill="${star}" opacity="0.7"/>
+      <text x="300" y="346" font-size="122" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <text x="300" y="494" font-family="Georgia, serif" font-style="italic" font-size="40" fill="#F8F6FF" text-anchor="middle">${title}</text>
+      <text x="300" y="544" font-family="monospace" font-size="15" letter-spacing="4" fill="${star}" text-anchor="middle">0${num} · RA ${10 + num}H</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  if (theme === "rainpaper") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="56%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="760" fill="url(#g${num})"/>
+      <rect x="26" y="26" width="548" height="708" fill="none" stroke="rgba(255,252,248,0.34)" stroke-width="1.4"/>
+      <g stroke="rgba(255,255,255,0.2)" stroke-width="1.2">
+        <line x1="110" y1="40" x2="80" y2="160"/><line x1="260" y1="70" x2="230" y2="210"/>
+        <line x1="440" y1="30" x2="410" y2="170"/><line x1="530" y1="220" x2="500" y2="350"/>
+        <line x1="90" y1="430" x2="60" y2="570"/><line x1="490" y1="480" x2="460" y2="620"/>
+      </g>
+      <text x="300" y="340" font-size="120" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <text x="300" y="492" font-family="Georgia, serif" font-style="italic" font-size="40" fill="rgba(255,252,250,0.96)" text-anchor="middle">${title}</text>
+      <text x="300" y="542" font-family="monospace" font-size="15" letter-spacing="4" fill="rgba(255,248,246,0.78)" text-anchor="middle">PAGE 0${num} · RAIN NOTE</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  if (theme === "sakura") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="56%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="760" fill="url(#g${num})"/>
+      <circle cx="300" cy="310" r="190" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.38)" stroke-width="1.2"/>
+      <ellipse cx="140" cy="150" rx="14" ry="8" transform="rotate(-30 140 150)" fill="rgba(255,255,255,0.48)"/>
+      <ellipse cx="470" cy="190" rx="12" ry="7" transform="rotate(24 470 190)" fill="rgba(255,255,255,0.42)"/>
+      <ellipse cx="445" cy="585" rx="13" ry="7" transform="rotate(-22 445 585)" fill="rgba(255,255,255,0.38)"/>
+      <text x="300" y="328" font-size="122" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <text x="300" y="492" font-family="Georgia, serif" font-style="italic" font-size="40" fill="#FFFFFF" text-anchor="middle">${title}</text>
+      <text x="300" y="542" font-family="sans-serif" font-size="15" letter-spacing="5" fill="rgba(255,255,255,0.88)" text-anchor="middle">SPRING · 0${num}</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  if (theme === "mixtape") {
+    const isMaleCard = c1.startsWith("#0");
+    const led = isMaleCard ? "#E6A844" : "#FFB47A";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="56%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="760" fill="url(#g${num})"/>
+      <rect x="34" y="34" width="532" height="692" rx="14" fill="none" stroke="${led}" stroke-width="2" opacity="0.58"/>
+      <line x1="34" y1="98" x2="566" y2="98" stroke="${led}" stroke-width="1.5" opacity="0.48"/>
+      <text x="64" y="75" font-family="monospace" font-size="18" font-weight="700" letter-spacing="3" fill="${led}">SIDE A · T0${num}</text>
+      <circle cx="516" cy="68" r="7" fill="${led}"/>
+      <text x="300" y="346" font-size="124" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <text x="300" y="498" font-family="monospace" font-weight="700" font-size="34" fill="#FFF8F0" text-anchor="middle">${title.toUpperCase()}</text>
+      <text x="300" y="546" font-family="monospace" font-size="16" letter-spacing="4" fill="${led}" text-anchor="middle">90 MIN · STEREO</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  if (theme === "vogue") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">
+      <defs>
+        <linearGradient id="g${num}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="68%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="760" fill="url(#g${num})"/>
+      <rect x="28" y="28" width="544" height="704" fill="none" stroke="rgba(232,227,217,0.45)" stroke-width="1"/>
+      <text x="58" y="138" font-family="Georgia, serif" font-size="112" fill="rgba(232,227,217,0.22)">0${num}</text>
+      <text x="300" y="352" font-size="112" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      <line x1="160" y1="454" x2="440" y2="454" stroke="rgba(232,227,217,0.6)" stroke-width="1"/>
+      <text x="300" y="512" font-family="Georgia, serif" font-style="italic" font-size="42" fill="#FAF8F4" text-anchor="middle">${title}</text>
+      <text x="300" y="562" font-family="sans-serif" font-size="14" letter-spacing="6" fill="rgba(232,227,217,0.8)" text-anchor="middle">PLATE 0${num} · EDITION</text>
     </svg>`;
     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
   }
@@ -2168,6 +2515,26 @@ function drawStars() {
       bgCtx.fillStyle = currentGender === "male"
         ? `rgba(232, 185, 106, ${s.alpha * 0.5})`
         : `rgba(200, 109, 94, ${s.alpha * 0.34})`;
+    } else if (currentUiTheme === "cosmos") {
+      bgCtx.fillStyle = currentGender === "male"
+        ? `rgba(124, 224, 244, ${s.alpha * 0.92})`
+        : `rgba(242, 210, 139, ${s.alpha * 0.92})`;
+    } else if (currentUiTheme === "rainpaper") {
+      bgCtx.fillStyle = currentGender === "male"
+        ? `rgba(148, 178, 206, ${s.alpha * 0.55})`
+        : `rgba(138, 109, 132, ${s.alpha * 0.32})`;
+    } else if (currentUiTheme === "sakura") {
+      bgCtx.fillStyle = currentGender === "male"
+        ? `rgba(98, 140, 148, ${s.alpha * 0.28})`
+        : `rgba(214, 128, 152, ${s.alpha * 0.32})`;
+    } else if (currentUiTheme === "mixtape") {
+      bgCtx.fillStyle = currentGender === "male"
+        ? `rgba(56, 204, 216, ${s.alpha * 0.78})`
+        : `rgba(245, 142, 106, ${s.alpha * 0.78})`;
+    } else if (currentUiTheme === "vogue") {
+      bgCtx.fillStyle = currentGender === "male"
+        ? `rgba(232, 227, 217, ${s.alpha * 0.45})`
+        : `rgba(197, 162, 93, ${s.alpha * 0.35})`;
     } else {
       bgCtx.fillStyle = currentGender === "male"
         ? `rgba(205, 224, 245, ${s.alpha})`
@@ -2201,6 +2568,26 @@ function launchConfetti() {
     polaroid: {
       female: ["#C86D5E", "#8B927D", "#D9A18A", "#EFE8DE", "#B85B4C"],
       male: ["#D99B38", "#6E8CA3", "#E8B96A", "#EFECE6", "#4B667A"]
+    },
+    cosmos: {
+      female: ["#F2D28B", "#E8B8A6", "#B688D6", "#FFFFFF", "#7A5EC2"],
+      male: ["#7CE0F4", "#C8D8F0", "#4A9AE2", "#FFFFFF", "#7FE8D8"]
+    },
+    rainpaper: {
+      female: ["#C9A7B2", "#8A6D84", "#EFE6EC", "#B48FA0", "#6B566E"],
+      male: ["#7C93AA", "#B8C7D6", "#546B82", "#E6ECF2", "#8FA9C2"]
+    },
+    sakura: {
+      female: ["#F2B8C8", "#D97F98", "#FFE6EC", "#B8607A", "#FFFFFF"],
+      male: ["#9AC2CA", "#6F9296", "#D9ECEE", "#4A6E74", "#B8D2C4"]
+    },
+    mixtape: {
+      female: ["#F07D60", "#F7B267", "#E64F82", "#FFF0DC", "#A64CA6"],
+      male: ["#38CCD8", "#E6A844", "#2292A4", "#E8FCFF", "#6BE6EC"]
+    },
+    vogue: {
+      female: ["#C5A25D", "#141414", "#DFC58A", "#FAF8F4", "#8A6F3B"],
+      male: ["#E8E3D9", "#C5A25D", "#78736A", "#FFFFFF", "#9E8B64"]
     }
   };
   const colors = (confettiPalettes[currentUiTheme] || confettiPalettes.cinema)[currentGender];
@@ -2877,61 +3264,68 @@ function generateStoryPosterPng() {
   if (!ctx) return;
 
   const isMale = currentGender === "male";
-  const isVelvet = currentUiTheme === "velvet";
-  const isPolaroid = currentUiTheme === "polaroid";
-  const isLightPoster = isPolaroid && !isMale;
+  const POSTER_THEMES = {
+    cinema: {
+      female: { bg: ["#0C090E", "#2B0A16", "#040306"], g1: "rgba(146,26,58,0.42)", g2: "rgba(94,34,86,0.32)", accent: "#E7B6C0", soft: "#F7DFE4", ink: "#F7F3EE", muted: "rgba(247,243,238,0.72)", card: "rgba(43,10,22,0.9)", cardInk: "#F7DFE4", spine: "rgba(231,182,192,0.48)", r: 24, light: false },
+      male: { bg: ["#080B12", "#121E34", "#040306"], g1: "rgba(167,199,231,0.28)", g2: "rgba(217,164,65,0.2)", accent: "#A7C7E7", soft: "#DCEBFB", ink: "#F7F3EE", muted: "rgba(247,243,238,0.72)", card: "rgba(18,28,46,0.9)", cardInk: "#DCEBFB", spine: "rgba(167,199,231,0.48)", r: 24, light: false }
+    },
+    velvet: {
+      female: { bg: ["#120205", "#2B0A13", "#1A0307"], g1: "rgba(142,34,54,0.44)", g2: "rgba(216,183,142,0.24)", accent: "#D8B78E", soft: "#EED9BC", ink: "#F7F3EE", muted: "rgba(243,231,220,0.74)", card: "#F3E7DC", cardInk: "#2C1018", spine: "rgba(216,183,142,0.5)", r: 8, light: false },
+      male: { bg: ["#0A0E17", "#1B2336", "#101521"], g1: "rgba(54,78,122,0.42)", g2: "rgba(201,164,107,0.24)", accent: "#C9A46B", soft: "#E3C693", ink: "#F7F3EE", muted: "rgba(230,233,239,0.74)", card: "#E6E9EF", cardInk: "#141B2D", spine: "rgba(201,164,107,0.5)", r: 8, light: false }
+    },
+    polaroid: {
+      female: { bg: ["#EFE8DE", "#F6F1EA", "#EFE8DE"], g1: "rgba(200,109,94,0.2)", g2: "rgba(139,146,125,0.2)", accent: "#B85B4C", soft: "#9E4A3D", ink: "#231F1D", muted: "rgba(35,31,29,0.68)", card: "#FFFDFA", cardInk: "#231F1D", spine: "rgba(200,109,94,0.45)", r: 4, light: true, tilt: true },
+      male: { bg: ["#15171A", "#202328", "#17191C"], g1: "rgba(217,155,56,0.22)", g2: "rgba(110,140,163,0.22)", accent: "#D99B38", soft: "#E8B96A", ink: "#EFECE6", muted: "rgba(239,236,230,0.72)", card: "#EFECE6", cardInk: "#1F1D1A", spine: "rgba(217,155,56,0.45)", r: 4, light: false, tilt: true }
+    },
+    cosmos: {
+      female: { bg: ["#050716", "#1D1742", "#070518"], g1: "rgba(182,136,214,0.34)", g2: "rgba(242,210,139,0.22)", accent: "#F2D28B", soft: "#E8B8A6", ink: "#F8F6FF", muted: "rgba(248,246,255,0.74)", card: "rgba(24,20,58,0.92)", cardInk: "#F2D28B", spine: "rgba(242,210,139,0.5)", r: 20, light: false },
+      male: { bg: ["#050816", "#112242", "#040712"], g1: "rgba(124,224,244,0.28)", g2: "rgba(74,154,226,0.26)", accent: "#7CE0F4", soft: "#C8D8F0", ink: "#F4F9FF", muted: "rgba(224,238,255,0.74)", card: "rgba(14,28,56,0.92)", cardInk: "#7CE0F4", spine: "rgba(124,224,244,0.5)", r: 20, light: false }
+    },
+    rainpaper: {
+      female: { bg: ["#EAE4EC", "#F2EFE9", "#E8E1E8"], g1: "rgba(138,109,132,0.18)", g2: "rgba(201,167,178,0.22)", accent: "#7B5B78", soft: "#684C66", ink: "#2B222D", muted: "rgba(43,34,45,0.68)", card: "#FFFDFB", cardInk: "#2B222D", spine: "rgba(123,91,120,0.45)", r: 6, light: true },
+      male: { bg: ["#161C24", "#1D232B", "#141A22"], g1: "rgba(124,147,170,0.22)", g2: "rgba(90,118,144,0.18)", accent: "#9EB4C8", soft: "#C8D8E6", ink: "#EEF3F8", muted: "rgba(218,228,238,0.72)", card: "rgba(38,48,60,0.92)", cardInk: "#DCE6F0", spine: "rgba(158,180,200,0.45)", r: 6, light: false }
+    },
+    sakura: {
+      female: { bg: ["#FFF1F5", "#FFF6F8", "#FFEBF0"], g1: "rgba(214,128,152,0.22)", g2: "rgba(242,198,210,0.28)", accent: "#A8526B", soft: "#8E435A", ink: "#3A2229", muted: "rgba(58,34,41,0.68)", card: "#FFFFFF", cardInk: "#3A2229", spine: "rgba(168,82,107,0.42)", r: 16, light: true },
+      male: { bg: ["#EAF2F4", "#F1F6F8", "#E6F0EE"], g1: "rgba(111,146,150,0.2)", g2: "rgba(168,198,194,0.24)", accent: "#42636B", soft: "#35535A", ink: "#1E2D32", muted: "rgba(30,45,50,0.68)", card: "#FFFFFF", cardInk: "#1E2D32", spine: "rgba(66,99,107,0.42)", r: 16, light: true }
+    },
+    mixtape: {
+      female: { bg: ["#160B1E", "#2C1036", "#14091B"], g1: "rgba(240,125,96,0.34)", g2: "rgba(230,79,130,0.28)", accent: "#F07D60", soft: "#FFD1A8", ink: "#FFF4EB", muted: "rgba(255,232,216,0.74)", card: "rgba(44,18,52,0.92)", cardInk: "#FFD1A8", spine: "rgba(240,125,96,0.55)", r: 10, light: false },
+      male: { bg: ["#0A141D", "#122B3B", "#071018"], g1: "rgba(56,204,216,0.3)", g2: "rgba(230,168,68,0.22)", accent: "#38CCD8", soft: "#E6A844", ink: "#EEFCFF", muted: "rgba(218,242,248,0.74)", card: "rgba(16,38,54,0.92)", cardInk: "#38CCD8", spine: "rgba(56,204,216,0.55)", r: 10, light: false }
+    },
+    vogue: {
+      female: { bg: ["#FAF8F4", "#F4F0E8", "#FAF8F4"], g1: "rgba(197,162,93,0.16)", g2: "rgba(20,20,20,0.06)", accent: "#A3803C", soft: "#141414", ink: "#141414", muted: "rgba(20,20,20,0.68)", card: "#FFFFFF", cardInk: "#141414", spine: "rgba(163,128,60,0.5)", r: 0, light: true },
+      male: { bg: ["#0E0E0F", "#1A1918", "#0A0A0B"], g1: "rgba(197,162,93,0.16)", g2: "rgba(232,227,217,0.1)", accent: "#C5A25D", soft: "#E8E3D9", ink: "#FAF8F4", muted: "rgba(232,227,217,0.72)", card: "#1A1918", cardInk: "#E8E3D9", spine: "rgba(197,162,93,0.5)", r: 0, light: false }
+    }
+  };
+  const pt = (POSTER_THEMES[currentUiTheme] || POSTER_THEMES.cinema)[isMale ? "male" : "female"];
+  const isLightPoster = pt.light;
 
   // Background gradient matched to active UI theme
   const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
-  if (isVelvet) {
-    bg.addColorStop(0, isMale ? "#0A0E17" : "#120205");
-    bg.addColorStop(0.5, isMale ? "#1B2336" : "#2B0A13");
-    bg.addColorStop(1, isMale ? "#101521" : "#1A0307");
-  } else if (isPolaroid) {
-    bg.addColorStop(0, isMale ? "#15171A" : "#EFE8DE");
-    bg.addColorStop(0.5, isMale ? "#202328" : "#F6F1EA");
-    bg.addColorStop(1, isMale ? "#17191C" : "#EFE8DE");
-  } else {
-    bg.addColorStop(0, isMale ? "#080B12" : "#0C090E");
-    bg.addColorStop(0.5, isMale ? "#121E34" : "#2B0A16");
-    bg.addColorStop(1, "#040306");
-  }
+  bg.addColorStop(0, pt.bg[0]);
+  bg.addColorStop(0.5, pt.bg[1]);
+  bg.addColorStop(1, pt.bg[2]);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1080, 1920);
 
   // Soft ambient glows
   const g1 = ctx.createRadialGradient(260, 420, 20, 260, 420, 520);
-  g1.addColorStop(0, isVelvet
-    ? (isMale ? "rgba(54, 78, 122, 0.42)" : "rgba(142, 34, 54, 0.44)")
-    : isPolaroid
-      ? (isMale ? "rgba(217, 155, 56, 0.22)" : "rgba(200, 109, 94, 0.2)")
-      : (isMale ? "rgba(167, 199, 231, 0.28)" : "rgba(146, 26, 58, 0.42)"));
+  g1.addColorStop(0, pt.g1);
   g1.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = g1;
   ctx.fillRect(0, 0, 1080, 1920);
 
   const g2 = ctx.createRadialGradient(820, 1380, 20, 820, 1380, 540);
-  g2.addColorStop(0, isVelvet
-    ? (isMale ? "rgba(201, 164, 107, 0.24)" : "rgba(216, 183, 142, 0.24)")
-    : isPolaroid
-      ? (isMale ? "rgba(110, 140, 163, 0.22)" : "rgba(139, 146, 125, 0.2)")
-      : (isMale ? "rgba(217, 164, 65, 0.2)" : "rgba(94, 34, 86, 0.32)"));
+  g2.addColorStop(0, pt.g2);
   g2.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = g2;
   ctx.fillRect(0, 0, 1080, 1920);
 
-  const accentHex = isVelvet
-    ? (isMale ? "#C9A46B" : "#D8B78E")
-    : isPolaroid
-      ? (isMale ? "#D99B38" : "#B85B4C")
-      : (isMale ? "#A7C7E7" : "#E7B6C0");
-  const softHex = isVelvet
-    ? (isMale ? "#E3C693" : "#EED9BC")
-    : isPolaroid
-      ? (isMale ? "#E8B96A" : "#9E4A3D")
-      : (isMale ? "#DCEBFB" : "#F7DFE4");
-  const primaryInk = isLightPoster ? "#231F1D" : "#F7F3EE";
-  const mutedInk = isLightPoster ? "rgba(35, 31, 29, 0.68)" : "rgba(247, 243, 238, 0.72)";
+  const accentHex = pt.accent;
+  const softHex = pt.soft;
+  const primaryInk = pt.ink;
+  const mutedInk = pt.muted;
 
   // Subtle stars / paper flecks
   for (let i = 0; i < 85; i++) {
@@ -2940,20 +3334,14 @@ function generateStoryPosterPng() {
     const sr = (i % 3) * 0.9 + 1.1;
     ctx.beginPath();
     ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-    ctx.fillStyle = isLightPoster
-      ? `rgba(184, 91, 76, ${0.08 + (i % 4) * 0.04})`
-      : isVelvet
-        ? `rgba(238, 217, 188, ${0.18 + (i % 5) * 0.08})`
-        : `rgba(242, 236, 232, ${0.22 + (i % 5) * 0.1})`;
+    ctx.globalAlpha = isLightPoster ? (0.1 + (i % 4) * 0.04) : (0.18 + (i % 5) * 0.08);
+    ctx.fillStyle = isLightPoster ? accentHex : "#F7F3EE";
     ctx.fill();
   }
+  ctx.globalAlpha = 1;
 
   // Central helical spine & 5 stylised 3D step cards
-  ctx.strokeStyle = isVelvet
-    ? "rgba(216, 183, 142, 0.5)"
-    : isPolaroid
-      ? (isMale ? "rgba(217, 155, 56, 0.45)" : "rgba(200, 109, 94, 0.45)")
-      : (isMale ? "rgba(167, 199, 231, 0.48)" : "rgba(231, 182, 192, 0.48)");
+  ctx.strokeStyle = pt.spine;
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(540, 480);
@@ -2970,20 +3358,16 @@ function generateStoryPosterPng() {
 
     ctx.save();
     ctx.translate(cx, cy);
-    if (isPolaroid) ctx.rotate((s % 2 === 0 ? -1 : 1) * 0.05);
-    ctx.fillStyle = isVelvet
-      ? (isMale ? "#E6E9EF" : "#F3E7DC")
-      : isPolaroid
-        ? (isMale ? "#EFECE6" : "#FFFDFA")
-        : (isMale ? "rgba(18, 28, 46, 0.9)" : "rgba(43, 10, 22, 0.9)");
+    if (pt.tilt) ctx.rotate((s % 2 === 0 ? -1 : 1) * 0.05);
+    ctx.fillStyle = pt.card;
     ctx.strokeStyle = s === 2 ? accentHex : (isLightPoster ? "rgba(35,31,29,0.22)" : "rgba(255,255,255,0.24)");
     ctx.lineWidth = s === 2 ? 3.5 : 2;
     ctx.beginPath();
-    ctx.roundRect(-cw / 2, -ch / 2, cw, ch, isVelvet ? 8 : isPolaroid ? 4 : 24);
+    ctx.roundRect(-cw / 2, -ch / 2, cw, ch, pt.r);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = (isVelvet || isPolaroid) ? (isMale ? "#1F1D1A" : "#2C1018") : softHex;
+    ctx.fillStyle = pt.cardInk;
     ctx.font = "600 22px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(`0${s + 1}`, 0, -ch / 2 + 44);
@@ -3009,7 +3393,7 @@ function generateStoryPosterPng() {
   ctx.strokeStyle = accentHex;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(140, 1500, 800, 150, isPolaroid ? 10 : isVelvet ? 14 : 32);
+  ctx.roundRect(140, 1500, 800, 150, pt.r);
   ctx.fill();
   ctx.stroke();
 

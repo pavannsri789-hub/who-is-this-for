@@ -6,7 +6,25 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://vwizynlvwyfcpaejdmgl.supabase.co; media-src 'self' blob: data:; connect-src 'self' https://vwizynlvwyfcpaejdmgl.supabase.co; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Who Is This For — 3D Spiral Memory Staircase</title>
-  <meta name="description" content="Created something special for your special. Climb a 3D spiral memory staircase with custom quotes, music, and a secret message." />
+  <meta name="description" content="Who Is This For by Pavan — create a custom 3D spiral memory staircase for your crush with 8 themes, Hinglish &amp; Tenglish quotes, Spotify/YouTube songs, and a short shareable link." />
+  <meta name="keywords" content="Who Is This For, 3D spiral staircase crush website, crush confession link, memory staircase, custom love link, Tenglish love quotes, Hinglish love quotes, Pavan" />
+  <meta name="author" content="Pavan" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://who-is-this-for.vercel.app/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Who Is This For",
+    "alternateName": "3D Spiral Memory Staircase",
+    "url": "https://who-is-this-for.vercel.app/",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Web",
+    "description": "Create a custom 3D spiral memory staircase for your crush with 8 selectable themes, multilingual quotes (English, Hinglish, Tenglish, Hindi, Telugu, Tamil), music embeds, and short shareable links.",
+    "author": { "@type": "Person", "name": "Pavan" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Who Is This For" />
   <meta property="og:url" content="https://who-is-this-for.vercel.app/" />
@@ -22,8 +40,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=22" />
-  <link rel="stylesheet" href="/themes.css?v=22" />
+  <link rel="stylesheet" href="/style.css?v=23" />
+  <link rel="stylesheet" href="/themes.css?v=23" />
+  <link rel="stylesheet" href="/themes-extra.css?v=23" />
 </head>
 <body data-ui-theme="cinema">
   <!-- Ambient Stardust & Glow Canvas -->
@@ -33,6 +52,10 @@
   <div class="ambient-glow glow-3" aria-hidden="true"></div>
   <div class="cinema-vignette" aria-hidden="true"></div>
   <div class="cinema-grain" aria-hidden="true"></div>
+  <div class="theme-deco-cosmos" aria-hidden="true"></div>
+  <div class="theme-deco-rain" aria-hidden="true"></div>
+  <div class="theme-deco-sakura" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="theme-deco-mixtape" aria-hidden="true"></div>
 
   <!-- Entry Welcome Page -->
   <section class="welcome-screen" id="welcomeScreen" aria-label="Welcome entry page">
@@ -89,6 +112,11 @@
           <button type="button" class="ui-theme-pill" data-ui-theme-pick="velvet" aria-pressed="false">Velvet</button>
           <button type="button" class="ui-theme-pill" data-ui-theme-pick="polaroid" aria-pressed="false">Polaroid</button>
           <button type="button" class="ui-theme-pill active" data-ui-theme-pick="cinema" aria-pressed="true">Cinema</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="cosmos" aria-pressed="false">Cosmic</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="rainpaper" aria-pressed="false">Rainy</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="sakura" aria-pressed="false">Sakura</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="mixtape" aria-pressed="false">Mixtape</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="vogue" aria-pressed="false">Editorial</button>
         </div>
       </div>
 
@@ -251,6 +279,7 @@
     <div class="music-dock-bar">
       <span class="music-dock-title">
         <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mixtape-reel" aria-hidden="true"></span>
         <span id="musicDockLabel">🎵 Soundtrack</span>
       </span>
       <div class="music-dock-actions">
@@ -299,6 +328,11 @@
           <button type="button" class="ui-theme-pill" data-ui-theme-pick="velvet" aria-pressed="false">Velvet</button>
           <button type="button" class="ui-theme-pill" data-ui-theme-pick="polaroid" aria-pressed="false">Polaroid</button>
           <button type="button" class="ui-theme-pill active" data-ui-theme-pick="cinema" aria-pressed="true">Cinema</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="cosmos" aria-pressed="false">Cosmic</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="rainpaper" aria-pressed="false">Rainy</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="sakura" aria-pressed="false">Sakura</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="mixtape" aria-pressed="false">Mixtape</button>
+          <button type="button" class="ui-theme-pill" data-ui-theme-pick="vogue" aria-pressed="false">Editorial</button>
         </div>
       </div>
 
@@ -496,6 +530,6 @@
   </div>
 
   <script src="/supabase-config.js?v=1"></script>
-  <script src="/script.js?v=22"></script>
+  <script src="/script.js?v=23"></script>
 </body>
 </html>
