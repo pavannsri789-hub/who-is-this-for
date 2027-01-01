@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=18" />
+  <link rel="stylesheet" href="style.css?v=19" />
 </head>
 <body>
   <!-- Ambient Stardust & Glow Canvas -->
@@ -183,6 +183,7 @@
         <p id="finaleMessage">
           You make ordinary days feel warm and unforgettable. I built this tiny staircase just so you'd know how special you are to me. Would you go out for coffee with me sometime?
         </p>
+        <input type="text" id="recipientNoteInput" class="recipient-note-input" placeholder="Add a quick reply note for them (optional)..." maxlength="160" hidden />
         <div class="finale-actions">
           <button id="yesBtn" class="btn-primary">Yes, let's go! ✨</button>
           <button id="replayBtn" class="btn-ghost">Climb again</button>
@@ -353,6 +354,14 @@
       </label>
       <p class="auth-status" id="shareStatusMsg" role="status" aria-live="polite"></p>
 
+      <div class="share-reply-box" id="shareReplyBox" hidden>
+        <div class="share-reply-top">
+          <span>💌 Crush's Response</span>
+          <button type="button" id="checkReplyBtn" class="mini-pill-btn">↻ Check Reply</button>
+        </div>
+        <p class="share-reply-text" id="shareReplyText">Waiting for their response... ⏳</p>
+      </div>
+
       <div class="share-quick-actions">
         <button type="button" id="downloadStoryPosterBtn" class="btn-primary full">📸 Download 9:16 Story Poster</button>
         <a id="whatsappShareBtn" class="btn-ghost full share-wa-btn" href="#" target="_blank" rel="noopener noreferrer">Send via WhatsApp ↗</a>
@@ -414,6 +423,6 @@
   </div>
 
   <script src="supabase-config.js?v=1"></script>
-  <script src="script.js?v=18"></script>
+  <script src="script.js?v=19"></script>
 </body>
 </html>

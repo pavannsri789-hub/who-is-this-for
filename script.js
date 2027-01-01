@@ -938,10 +938,35 @@ document.getElementById("replayBtn").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-document.getElementById("yesBtn").addEventListener("click", () => {
+const recipientNoteInput = document.getElementById("recipientNoteInput");
+let activeSharedSlug = "";
+
+document.getElementById("yesBtn").addEventListener("click", async () => {
   const lang = (welcomeLangSelect && welcomeLangSelect.value) || "english";
-  yesResponse.textContent = (QUOTE_POOLS[lang] && QUOTE_POOLS[lang].yesResponse) || PRESETS[currentGender].yesResponse;
+  const defaultYes = (QUOTE_POOLS[lang] && QUOTE_POOLS[lang].yesResponse) || PRESETS[currentGender].yesResponse;
+  yesResponse.textContent = defaultYes;
   launchConfetti();
+
+  if (activeSharedSlug && window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url) {
+    const customNote = recipientNoteInput ? stripControlChars(recipientNoteInput.value, 160) : "";
+    const replyPayload = customNote ? `Yes! "${customNote}"` : "Yes, let's go! ✨";
+    try {
+      const res = await fetch(`${window.SUPABASE_CONFIG.url}/functions/v1/share-reply`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: window.SUPABASE_CONFIG.publishableKey
+        },
+        body: JSON.stringify({ slug: activeSharedSlug, replyText: replyPayload })
+      });
+      if (res.ok) {
+        yesResponse.textContent = `${defaultYes} (Sent to them ♥)`;
+        if (recipientNoteInput) recipientNoteInput.disabled = true;
+      }
+    } catch {
+      // keep celebration smooth even offline
+    }
+  }
 });
 
 // Lightbox
@@ -1124,11 +1149,12 @@ function dataUrlToBlob(dataUrl) {
 }
 
 let latestShareSlug = "";
+let latestReceiptToken = "";
 let latestShareSig = "";
 
-function generateShareSlug() {
+function generateRandomToken(len = 12) {
   const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
-  const arr = new Uint8Array(12);
+  const arr = new Uint8Array(len);
   if (window.crypto && window.crypto.getRandomValues) {
     window.crypto.getRandomValues(arr);
   } else {
@@ -1137,6 +1163,14 @@ function generateShareSlug() {
   let out = "";
   for (let i = 0; i < arr.length; i++) out += alphabet[arr[i] % alphabet.length];
   return out;
+}
+
+function generateShareSlug() {
+  return generateRandomToken(12);
+}
+
+function generateReceiptToken() {
+  return generateRandomToken(24);
 }
 
 function getCurrentShareSignature() {
@@ -1185,6 +1219,7 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
   }
 
   const shareSlug = generateShareSlug();
+  const receiptToken = generateReceiptToken();
   const row = {
     name: stripControlChars(name || "Anonymous", 40) || "Anonymous",
     gender: gender === "male" ? "male" : "female",
@@ -1201,6 +1236,7 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
     consent_given: true,
     verified_status: "verified",
     share_slug: shareSlug,
+    sender_receipt_token: receiptToken,
     song_url: stripControlChars(songUrl || "", 240) || null
   };
 
@@ -1221,8 +1257,10 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
     throw new Error(errMsg);
   }
   latestShareSlug = shareSlug;
+  latestReceiptToken = receiptToken;
   latestShareSig = getCurrentShareSignature();
-  return { verifiedPhotos: photoPaths.length, rejectedPhotos: rejectedCount, verifiedStatus: "verified", shareSlug };
+  attachShareMetaToLatestHistory(shareSlug, receiptToken);
+  return { verifiedPhotos: photoPaths.length, rejectedPhotos: rejectedCount, verifiedStatus: "verified", shareSlug, receiptToken };
 }
 
 async function submitToBackend({ name, gender, language, mood, feelingText, finaleTitle, finaleMessage, captions, songUrl }) {
@@ -1562,7 +1600,9 @@ function saveHistoryEntry(entry) {
     finaleTitle: String(entry.finaleTitle || "").slice(0, 80),
     finaleMessage: String(entry.finaleMessage || "").slice(0, 500),
     captions: Array.isArray(entry.captions) ? entry.captions.slice(0, 20).map(c => String(c || "").slice(0, 180)) : [],
-    songUrl: String(entry.songUrl || "").slice(0, 240)
+    songUrl: String(entry.songUrl || "").slice(0, 240),
+    shareSlug: String(entry.shareSlug || "").slice(0, 32),
+    receiptToken: String(entry.receiptToken || "").slice(0, 64)
   };
 
   const items = loadHistory();
@@ -1581,6 +1621,29 @@ function formatHistoryTime(ts) {
     });
   } catch {
     return "";
+  }
+}
+
+function attachShareMetaToLatestHistory(slug, receipt) {
+  const items = loadHistory();
+  if (!items.length) return;
+  items[0].shareSlug = slug;
+  items[0].receiptToken = receipt;
+  writeHistory(items);
+}
+
+async function fetchReplyStatus(slug, receipt) {
+  const cfg = window.SUPABASE_CONFIG;
+  if (!cfg || !cfg.url || !slug || !receipt) return null;
+  try {
+    const res = await fetch(
+      `${cfg.url}/functions/v1/share-reply?slug=${encodeURIComponent(slug)}&receipt=${encodeURIComponent(receipt)}`,
+      { headers: { apikey: cfg.publishableKey } }
+    );
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
   }
 }
 
@@ -1627,6 +1690,9 @@ function restoreHistoryEntry(entry) {
   }
 
   buildStaircase();
+  latestShareSlug = entry.shareSlug || "";
+  latestReceiptToken = entry.receiptToken || "";
+  latestShareSig = latestShareSlug ? getCurrentShareSignature() : "";
   if (entry.songUrl) {
     if (inputSongUrl) inputSongUrl.value = entry.songUrl;
     if (welcomeSongInput) welcomeSongInput.value = entry.songUrl;
@@ -1700,6 +1766,30 @@ function renderHistoryList() {
     });
 
     actions.appendChild(loadBtn);
+    if (item.shareSlug && item.receiptToken) {
+      const checkBtn = document.createElement("button");
+      checkBtn.className = "history-del-btn";
+      checkBtn.type = "button";
+      checkBtn.textContent = "💌 Reply?";
+      checkBtn.addEventListener("click", async () => {
+        checkBtn.textContent = "Checking...";
+        const data = await fetchReplyStatus(item.shareSlug, item.receiptToken);
+        const existingPill = card.querySelector(".history-reply-pill");
+        if (existingPill) existingPill.remove();
+        const pill = document.createElement("div");
+        pill.className = "history-reply-pill";
+        if (data && data.replied) {
+          const when = data.repliedAt ? ` • ${formatHistoryTime(new Date(data.repliedAt).getTime())}` : "";
+          pill.textContent = `♥ ${data.recipientReply}${when}`;
+          checkBtn.textContent = "♥ Yes!";
+        } else {
+          pill.textContent = "Waiting for their response... ⏳";
+          checkBtn.textContent = "💌 Reply?";
+        }
+        card.insertBefore(pill, actions);
+      });
+      actions.appendChild(checkBtn);
+    }
     actions.appendChild(delBtn);
 
     card.appendChild(top);
@@ -2146,6 +2236,36 @@ const shareStatusMsg = document.getElementById("shareStatusMsg");
 const whatsappShareBtn = document.getElementById("whatsappShareBtn");
 const ogPreviewToggle = document.getElementById("ogPreviewToggle");
 const downloadStoryPosterBtn = document.getElementById("downloadStoryPosterBtn");
+const shareReplyBox = document.getElementById("shareReplyBox");
+const shareReplyText = document.getElementById("shareReplyText");
+const checkReplyBtn = document.getElementById("checkReplyBtn");
+
+async function refreshShareReplyBox() {
+  if (!shareReplyBox || !shareReplyText) return;
+  if (!latestShareSlug || !latestReceiptToken) {
+    shareReplyBox.hidden = false;
+    shareReplyText.classList.remove("is-yes");
+    shareReplyText.textContent = "Enable consent in Customize before sharing to track their 'Yes!' response right here.";
+    if (checkReplyBtn) checkReplyBtn.hidden = true;
+    return;
+  }
+  if (checkReplyBtn) checkReplyBtn.hidden = false;
+  shareReplyBox.hidden = false;
+  shareReplyText.classList.remove("is-yes");
+  shareReplyText.textContent = "Checking for their response...";
+  const data = await fetchReplyStatus(latestShareSlug, latestReceiptToken);
+  if (data && data.replied) {
+    const when = data.repliedAt ? ` (${new Date(data.repliedAt).toLocaleString()})` : "";
+    shareReplyText.classList.add("is-yes");
+    shareReplyText.textContent = `♥ They responded: ${data.recipientReply}${when}`;
+  } else {
+    shareReplyText.textContent = "Waiting for their response... ⏳ (When they click Yes, it shows here!)";
+  }
+}
+
+if (checkReplyBtn) {
+  checkReplyBtn.addEventListener("click", refreshShareReplyBox);
+}
 
 function encodeSharePayload(obj) {
   const json = JSON.stringify(obj);
@@ -2229,13 +2349,17 @@ async function openShareModal() {
     updateShareTargets();
     if (res && res.shareSlug) {
       setAuthStatus(shareStatusMsg, `✓ Short link ready (${res.verifiedPhotos || 0} photos included)!`, "ok");
+      refreshShareReplyBox();
     }
   } else if (hasCustomPhotos && (!uploadConsentCheckbox || !uploadConsentCheckbox.checked)) {
     setAuthStatus(shareStatusMsg, "Note: Check the consent box in Customize to include your uploaded photos in the link.", "error");
+    refreshShareReplyBox();
   } else if (latestShareSlug && latestShareSig === sig) {
     setAuthStatus(shareStatusMsg, "✓ Short cloud link ready (includes your uploaded photos & quotes)!", "ok");
+    refreshShareReplyBox();
   } else {
     setAuthStatus(shareStatusMsg, "");
+    refreshShareReplyBox();
   }
 }
 
@@ -2400,8 +2524,14 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-function applySharedPayload(data) {
+function applySharedPayload(data, slug = "") {
   if (!data) return;
+  activeSharedSlug = slug || "";
+  if (recipientNoteInput) {
+    recipientNoteInput.hidden = !activeSharedSlug;
+    recipientNoteInput.disabled = false;
+    recipientNoteInput.value = "";
+  }
   const gender = data.gender === "male" || data.g === "male" ? "male" : "female";
   applyGenderTheme(gender, false);
 
@@ -2462,7 +2592,7 @@ async function loadFromShareHash() {
         });
         if (res.ok) {
           const data = await res.json();
-          applySharedPayload(data);
+          applySharedPayload(data, slug);
           return;
         }
       } catch {

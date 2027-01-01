@@ -228,6 +228,9 @@ async function loadSubmissions() {
     if (item.user_identifier) {
       tags.push({ text: `by ${item.user_identifier}`, ok: false });
     }
+    if (item.recipient_reply) {
+      tags.push({ text: `♥ Crush Replied: ${item.recipient_reply}`, ok: true });
+    }
     tags.forEach(t => {
       const b = document.createElement("span");
       b.className = t.ok ? "badge ok" : "badge";
