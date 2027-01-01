@@ -1182,8 +1182,32 @@ function generateRandomToken(len = 12) {
   return out;
 }
 
-function generateShareSlug() {
-  return generateRandomToken(12);
+const RESERVED_SLUGS = new Set([
+  "admin", "index", "api", "assets", "static", "public",
+  "login", "signin", "signup", "auth", "share", "privacy",
+  "terms", "robots", "sitemap", "favicon", "health", "status", "og-card"
+]);
+
+function slugifyCrushName(rawName) {
+  let clean = stripControlChars(rawName || "", 40)
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 24)
+    .replace(/-+$/g, "");
+  if (!clean || clean.length < 2) {
+    return `love-${generateRandomToken(6)}`;
+  }
+  if (RESERVED_SLUGS.has(clean)) {
+    return `${clean}-1`;
+  }
+  return clean;
+}
+
+function generateShareSlug(rawName) {
+  return slugifyCrushName(rawName);
 }
 
 function generateReceiptToken() {
@@ -1235,9 +1259,17 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
     else rejectedCount++;
   }
 
-  const shareSlug = generateShareSlug();
+  const baseSlug = generateShareSlug(name);
+  const slugCandidates = [
+    baseSlug,
+    `${baseSlug}-2`,
+    `${baseSlug}-3`,
+    `${baseSlug}-4`,
+    `${baseSlug}-${generateRandomToken(3)}`,
+    `${baseSlug}-${generateRandomToken(5)}`
+  ];
   const receiptToken = generateReceiptToken();
-  const row = {
+  const baseRow = {
     name: stripControlChars(name || "Anonymous", 40) || "Anonymous",
     gender: gender === "male" ? "male" : "female",
     language: stripControlChars(language || "english", 20),
@@ -1252,26 +1284,41 @@ async function submitToSupabase({ name, gender, language, mood, feelingText, fin
       : null,
     consent_given: true,
     verified_status: "verified",
-    share_slug: shareSlug,
     sender_receipt_token: receiptToken,
     song_url: stripControlChars(songUrl || "", 240) || null
   };
 
-  const res = await fetch(`${cfg.url}/rest/v1/submissions`, {
-    method: "POST",
-    headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify(row)
-  });
-
-  if (!res.ok) {
+  let shareSlug = baseSlug;
+  let inserted = false;
+  let lastErrMsg = "Could not save submission";
+  for (const candidate of slugCandidates) {
+    const res = await fetch(`${cfg.url}/rest/v1/submissions`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ ...baseRow, share_slug: candidate })
+    });
+    if (res.ok) {
+      shareSlug = candidate;
+      inserted = true;
+      break;
+    }
     let errMsg = `HTTP ${res.status}`;
+    let errCode = "";
     try {
       const errJson = await res.json();
+      errCode = String(errJson.code || "");
       errMsg = errJson.message || errJson.error_description || errJson.error || errMsg;
     } catch {
       // keep HTTP status
     }
-    throw new Error(errMsg);
+    lastErrMsg = errMsg;
+    const isSlugCollision = res.status === 409 || errCode === "23505" || /share_slug/i.test(errMsg);
+    if (!isSlugCollision) {
+      throw new Error(errMsg);
+    }
+  }
+  if (!inserted) {
+    throw new Error(lastErrMsg);
   }
   latestShareSlug = shareSlug;
   latestReceiptToken = receiptToken;
@@ -2253,6 +2300,8 @@ const shareUrlInput = document.getElementById("shareUrlInput");
 const copyShareBtn = document.getElementById("copyShareBtn");
 const shareStatusMsg = document.getElementById("shareStatusMsg");
 const whatsappShareBtn = document.getElementById("whatsappShareBtn");
+const shareConsentWrap = document.getElementById("shareConsentWrap");
+const shareConsentCheckbox = document.getElementById("shareConsentCheckbox");
 const ogPreviewToggle = document.getElementById("ogPreviewToggle");
 const downloadStoryPosterBtn = document.getElementById("downloadStoryPosterBtn");
 const shareReplyBox = document.getElementById("shareReplyBox");
@@ -2439,10 +2488,10 @@ function decodeSharePayload(hashVal) {
 }
 
 function buildShareUrl() {
-  const base = `${window.location.origin}${window.location.pathname}`;
   if (latestShareSlug && latestShareSig === getCurrentShareSignature()) {
-    return `${base}?for=${encodeURIComponent(latestShareSlug)}`;
+    return `${window.location.origin}/${encodeURIComponent(latestShareSlug)}`;
   }
+  const base = `${window.location.origin}/`;
   const activeName = inputName.value.trim() || welcomeNameInput.value.trim() || crushNameHeading.textContent || "You";
   const payload = {
     n: stripControlChars(activeName, 32),
@@ -2472,16 +2521,19 @@ function updateShareTargets() {
   }
 }
 
-async function openShareModal() {
-  if (!shareModal) return;
-  updateShareTargets();
-  shareModal.classList.add("open");
-  shareModal.setAttribute("aria-hidden", "false");
+function syncShareConsentUi() {
+  const consented = Boolean(uploadConsentCheckbox && uploadConsentCheckbox.checked);
+  if (shareConsentCheckbox) shareConsentCheckbox.checked = consented;
+  if (shareConsentWrap) shareConsentWrap.hidden = consented;
+}
 
+async function ensureCloudShareLink() {
   const sig = getCurrentShareSignature();
   const cfg = window.SUPABASE_CONFIG;
+  syncShareConsentUi();
   if (cfg && cfg.url && uploadConsentCheckbox && uploadConsentCheckbox.checked && latestShareSig !== sig) {
-    setAuthStatus(shareStatusMsg, "Saving short cloud link (with your photos)...", "");
+    const previewSlug = slugifyCrushName(inputName.value.trim() || welcomeNameInput.value.trim() || crushNameHeading.textContent || "");
+    setAuthStatus(shareStatusMsg, `Creating short link /${previewSlug}...`, "");
     const activeName = inputName.value.trim() || welcomeNameInput.value.trim() || crushNameHeading.textContent || "You";
     const songUrlVal = (inputSongUrl && inputSongUrl.value.trim()) || (welcomeSongInput && welcomeSongInput.value.trim()) || "";
     const res = await submitToBackend({
@@ -2497,19 +2549,41 @@ async function openShareModal() {
     });
     updateShareTargets();
     if (res && res.shareSlug) {
-      setAuthStatus(shareStatusMsg, `✓ Short link ready (${res.verifiedPhotos || 0} photos included)!`, "ok");
+      setAuthStatus(shareStatusMsg, `✓ Short link ready: /${res.shareSlug} (${res.verifiedPhotos || 0} photos included)`, "ok");
+      refreshShareReplyBox();
+    } else {
+      const hintErr = uploadStatusHint && uploadStatusHint.textContent ? uploadStatusHint.textContent : "Could not create short link yet.";
+      setAuthStatus(shareStatusMsg, hintErr, "error");
       refreshShareReplyBox();
     }
-  } else if (hasCustomPhotos && (!uploadConsentCheckbox || !uploadConsentCheckbox.checked)) {
-    setAuthStatus(shareStatusMsg, "Note: Check the consent box in Customize to include your uploaded photos in the link.", "error");
+  } else if (!uploadConsentCheckbox || !uploadConsentCheckbox.checked) {
+    setAuthStatus(shareStatusMsg, "Tick the box above to shorten this into a clean /name link.", "");
     refreshShareReplyBox();
   } else if (latestShareSlug && latestShareSig === sig) {
-    setAuthStatus(shareStatusMsg, "✓ Short cloud link ready (includes your uploaded photos & quotes)!", "ok");
+    setAuthStatus(shareStatusMsg, `✓ Short link ready: /${latestShareSlug}`, "ok");
     refreshShareReplyBox();
   } else {
     setAuthStatus(shareStatusMsg, "");
     refreshShareReplyBox();
   }
+}
+
+async function openShareModal() {
+  if (!shareModal) return;
+  updateShareTargets();
+  shareModal.classList.add("open");
+  shareModal.setAttribute("aria-hidden", "false");
+  await ensureCloudShareLink();
+}
+
+if (shareConsentCheckbox && uploadConsentCheckbox) {
+  shareConsentCheckbox.addEventListener("change", () => {
+    uploadConsentCheckbox.checked = shareConsentCheckbox.checked;
+    uploadConsentCheckbox.dispatchEvent(new Event("change"));
+    if (shareConsentCheckbox.checked && shareModal && shareModal.classList.contains("open")) {
+      ensureCloudShareLink();
+    }
+  });
 }
 
 if (ogPreviewToggle) {
@@ -2735,11 +2809,21 @@ function applySharedPayload(data, slug = "") {
   window.scrollTo({ top: 0 });
 }
 
-// Auto-load shared link (?for=<slug> via Supabase Edge Function OR #for=<base64url>)
+// Auto-load shared link (/<name-slug>, ?for=<slug>, OR #for=<base64url>)
 async function loadFromShareHash() {
   const params = new URLSearchParams(window.location.search || "");
-  const slug = (params.get("for") || "").trim();
-  if (/^[a-zA-Z0-9_-]{10,32}$/.test(slug)) {
+  let slug = (params.get("for") || "").trim();
+  if (!slug) {
+    try {
+      const rawPath = decodeURIComponent((window.location.pathname || "").replace(/^\/+|\/+$/g, ""));
+      if (rawPath && !rawPath.includes("/") && !rawPath.includes(".") && !RESERVED_SLUGS.has(rawPath.toLowerCase())) {
+        slug = rawPath;
+      }
+    } catch {
+      slug = "";
+    }
+  }
+  if (/^[a-zA-Z0-9][a-zA-Z0-9_-]{1,31}$/.test(slug)) {
     const cfg = window.SUPABASE_CONFIG;
     if (cfg && cfg.url && cfg.publishableKey) {
       try {

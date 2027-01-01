@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20" />
+  <link rel="stylesheet" href="/style.css?v=21" />
 </head>
 <body>
   <!-- Ambient Stardust & Glow Canvas -->
@@ -343,7 +343,7 @@
         </div>
         <div class="share-step-item">
           <span class="share-step-num">2</span>
-          <p><strong>Copy Personal Link:</strong> Your custom theme, name, captions &amp; finale letter are encoded right inside the link below.</p>
+          <p><strong>Copy Short Link:</strong> Get a clean short link with their name right in the URL (like <strong>/ananya</strong>) — no messy long code.</p>
         </div>
         <div class="share-step-item">
           <span class="share-step-num">3</span>
@@ -355,9 +355,13 @@
         <input type="text" id="shareUrlInput" readonly aria-label="Generated share link" />
         <button type="button" id="copyShareBtn" class="btn-primary">Copy</button>
       </div>
+      <label class="consent-box share-consent-inline" id="shareConsentWrap" for="shareConsentCheckbox" hidden>
+        <input type="checkbox" id="shareConsentCheckbox" />
+        <span><strong>Get short name link (like /ananya):</strong> I confirm permission &amp; <strong>no nude or explicit photos</strong>, and consent to saving so the admin can moderate and I can track Yes/No replies.</span>
+      </label>
       <label class="consent-box share-og-toggle" for="ogPreviewToggle">
         <input type="checkbox" id="ogPreviewToggle" checked />
-        <span><strong>Rich Preview Mode (Open Graph):</strong> Include teaser caption when sharing (`"Created something special for your special ✨"`). Uncheck for a discreet bare link.</span>
+        <span><strong>Rich Preview Mode (Open Graph):</strong> Include teaser caption when sharing ("Created something special for your special ✨"). Uncheck for a discreet bare link.</span>
       </label>
       <p class="auth-status" id="shareStatusMsg" role="status" aria-live="polite"></p>
 
@@ -376,7 +380,7 @@
         <button type="button" id="downloadStoryPosterBtn" class="btn-primary full">📸 Download 9:16 Story Poster</button>
         <a id="whatsappShareBtn" class="btn-ghost full share-wa-btn" href="#" target="_blank" rel="noopener noreferrer">Send via WhatsApp ↗</a>
       </div>
-      <p class="auth-note">Tip: Check consent &amp; save in Customize to include your uploaded photos in a short `?for=...` cloud link; otherwise a compact text/theme/music link is shared.</p>
+      <p class="auth-note">Tip: Short name links (like /ananya) include your uploaded photos, quotes &amp; reply tracking — note that simple name links can be guessed if someone tries the name.</p>
     </div>
   </div>
 
@@ -438,7 +442,7 @@
     </div>
   </div>
 
-  <script src="supabase-config.js?v=1"></script>
-  <script src="script.js?v=20"></script>
+  <script src="/supabase-config.js?v=1"></script>
+  <script src="/script.js?v=21"></script>
 </body>
 </html>
